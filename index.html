@@ -637,6 +637,25 @@
 
     .section-title .hint { font-family: var(--font-body); color: var(--text-muted); letter-spacing: 0; text-transform: none; font-size: 0.74rem; }
 
+    /* Deconstructed toggle: raw materials (on) or the recipe's own reagents (off) */
+    .decon-toggle {
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none;
+      font-family: var(--font-body); font-size: 0.74rem; letter-spacing: 0; text-transform: none;
+      color: var(--text-muted); text-shadow: none;
+    }
+    .decon-toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .decon-toggle .sw {
+      position: relative; width: 26px; height: 14px; border-radius: 7px; flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.14); transition: background 0.15s;
+    }
+    .decon-toggle .sw::after {
+      content: ''; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%;
+      background: #ddd; transition: transform 0.15s;
+    }
+    .decon-toggle input:checked + .sw { background: var(--accent); }
+    .decon-toggle input:checked + .sw::after { transform: translateX(12px); background: #fff; }
+    .decon-toggle input:focus-visible + .sw { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
+
     .reagent {
       display: flex;
       align-items: center;
@@ -1285,7 +1304,7 @@
   <div class="cart-scroll">
     <div id="cart-items"></div>
     <div class="section cart-mats" id="cart-mats">
-      <div class="section-title">Total raw materials</div>
+      <div class="section-title" id="cart-mats-title"></div>
       <div class="raw-mats" id="cart-raw-mats"></div>
     </div>
   </div>
@@ -1698,7 +1717,7 @@ function renderDetail() {
       <div id="reagents"></div>
     </div>
     <div class="section">
-      <div class="section-title">Raw materials</div>
+      <div class="section-title">${matsTitleHtml('Raw materials', 'Materials')}</div>
       <div class="raw-mats" id="raw-mats"></div>
     </div>
   `;
@@ -1715,7 +1734,32 @@ function renderDetail() {
     reagentsEl.appendChild(buildReagent(rg.item_id, rg.item_count * qty, visited, false));
   });
 
+  bindDeconToggle(el);
   renderRawMats(document.getElementById('raw-mats'), rawTotals([{ recipe: r, qty }]));
+}
+
+// ── Deconstructed toggle ─────────────────────────────────────────────────────
+// On (default): totals are broken down to raw materials through every sub-craft.
+// Off: totals are each recipe's own reagents, sub-crafted items left whole.
+function isDeconstructed() { return prefs.deconstructed !== false; }
+
+function matsTitleHtml(onTitle, offTitle) {
+  const on = isDeconstructed();
+  return `<span>${on ? onTitle : offTitle}</span>
+    <label class="decon-toggle" title="On: break crafted reagents down into raw materials. Off: show the reagents as the recipe lists them.">
+      <input type="checkbox" class="decon-input"${on ? ' checked' : ''}><span class="sw"></span>Deconstructed
+    </label>`;
+}
+
+function bindDeconToggle(root) {
+  root.querySelectorAll('.decon-input').forEach(input => {
+    input.addEventListener('change', () => {
+      prefs.deconstructed = input.checked;
+      savePrefs();
+      if (currentRecipe) renderDetail();
+      if (document.getElementById('cart-drawer').classList.contains('open')) renderCart();
+    });
+  });
 }
 
 function buildReagent(itemId, qty, visited, isChild) {
@@ -1771,6 +1815,12 @@ function flattenMats(itemId, qty, visited, totals) {
 
 function rawTotals(entries) {
   const totals = {};
+  if (!isDeconstructed()) {
+    for (const { recipe, qty } of entries) {
+      (recipe.reagents ?? []).forEach(r => { totals[r.item_id] = (totals[r.item_id] || 0) + r.item_count * qty; });
+    }
+    return totals;
+  }
   for (const { recipe, qty } of entries) {
     const visited = new Set([recipe.creates?.item_id]);
     (recipe.reagents ?? []).forEach(r => {
@@ -1982,6 +2032,10 @@ function renderCart() {
       renderCart();
     });
   });
+
+  const titleEl = document.getElementById('cart-mats-title');
+  titleEl.innerHTML = matsTitleHtml('Total raw materials', 'Total materials');
+  bindDeconToggle(titleEl);
 
   const entries = cart.map(item => ({ recipe: cartRecipe(item), qty: item.qty })).filter(e => e.recipe);
   renderRawMats(matsEl, rawTotals(entries));
