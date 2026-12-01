@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tier 0.5 Quest Chain — WoW Forever</title>
+  <meta name="description" content="The Tier 0.5 (Dungeon Set 2) upgrade quest chain in WoW Forever, step by step: what to bring, where to go, and what each step rewards.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Same Forever tokens as the duo guide and dungeon journal. */
+    :root {
+      --bg: #011c2b; --bg-2: #07324a;
+      --card: rgba(4, 15, 26, 0.86);
+      --surface: rgba(255, 255, 255, 0.04); --surface-2: rgba(255, 255, 255, 0.07); --surface-3: rgba(255, 255, 255, 0.1);
+      --border: rgba(255, 255, 255, 0.08); --border-md: rgba(255, 255, 255, 0.15);
+      --accent: #0093b2; --accent-hi: #00afd7; --accent-tint: rgba(0, 147, 178, 0.14);
+      --nav-bg: rgba(10, 38, 44, 0.88); --veil: 1, 28, 43;
+      --gold: #ffd254; --camel: #c6af8d; --heading: #f3eee2;
+      --text: #ffffff; --text-soft: rgba(255, 255, 255, 0.78); --text-muted: rgba(255, 255, 255, 0.5);
+      --done: #6fcf6f; --warn: #ffb347; --epic: #c79bff;
+      --radius-lg: 6px; --radius: 4px;
+      --font-heading: 'Friz Quadrata TT', 'Friz Quadrata', 'Marcellus', Georgia, serif;
+      --font-body: 'Open Sans', Arial, Helvetica, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg); scroll-behavior: smooth; scroll-padding-top: 14px; }
+    body {
+      font-family: var(--font-body); font-size: 14px; line-height: 1.45; color: var(--text);
+      background: linear-gradient(180deg, var(--bg-2) 0%, var(--bg) 55%); background-attachment: fixed;
+      min-height: 100vh; padding: 14px 16px 40px; -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .7;
+      background: linear-gradient(180deg, rgba(var(--veil), .2) 0%, rgba(var(--veil), .92) 70%), url('../bg/forever-light.jpg') center top / cover no-repeat;
+    }
+    body > * { position: relative; z-index: 1; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; font-size: inherit; }
+
+    header {
+      max-width: 1100px; margin: 0 auto 12px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      padding: 8px 12px; background: var(--nav-bg); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0,0,0,.35); backdrop-filter: blur(10px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+    .brand-mark {
+      width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: var(--heading);
+      background: radial-gradient(circle at 35% 30%, #b58bff, #3a1f66 70%); border: 2px solid var(--camel);
+    }
+    .brand-mark svg { width: 17px; height: 17px; }
+    .brand h1 { font-family: var(--font-heading); font-weight: 400; font-size: 1.2rem; color: var(--heading); text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+    .brand h1 span { color: var(--camel); font-size: .9rem; }
+    .navlink { color: var(--text-soft); font-family: var(--font-heading); font-size: .98rem; padding: 6px 4px; border-bottom: 2px solid transparent; }
+    .navlink:hover { color: var(--text); }
+    .navlink.active { color: var(--heading); border-bottom-color: var(--accent); }
+
+    main { max-width: 1100px; margin: 0 auto; display: grid; gap: 12px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+
+    .hero { padding: 16px 18px; display: grid; gap: 12px; }
+    .hero h2 { font-family: var(--font-heading); font-weight: 400; font-size: 1.9rem; color: var(--heading); line-height: 1.15; }
+    .hero p { color: var(--text-soft); max-width: 85ch; }
+    .hero p b { color: var(--heading); }
+    .bar-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .seg { display: flex; border: 1px solid var(--border-md); border-radius: var(--radius); overflow: hidden; }
+    .seg button { border: 0; background: transparent; padding: 6px 14px; cursor: pointer; color: var(--text-soft); font-size: .85rem; }
+    .seg button + button { border-left: 1px solid var(--border-md); }
+    .seg button.on { background: var(--accent-tint); color: var(--heading); font-weight: 600; }
+    .prog { flex: 1; min-width: 180px; display: flex; gap: 10px; align-items: center; color: var(--text-muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+    .pbar { flex: 1; height: 6px; background: var(--surface-3); border-radius: 3px; overflow: hidden; }
+    .pbar i { display: block; height: 100%; width: 0; background: var(--done); transition: width .25s; }
+    .linkbtn { background: none; border: 0; color: var(--camel); cursor: pointer; font-size: .8rem; }
+    .linkbtn:hover { text-decoration: underline; }
+
+    .stages { display: flex; gap: 6px; flex-wrap: wrap; }
+    .stages a { padding: 4px 10px; border-radius: 14px; background: var(--surface-2); color: var(--text-soft); font-size: .8rem; }
+    .stages a:hover { background: var(--accent-tint); color: var(--heading); }
+    .stages a.full { color: var(--done); }
+
+    .need { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+    .need div { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; font-size: .84rem; color: var(--text-soft); }
+    .need b { display: block; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--camel); margin-bottom: 2px; }
+
+    section.panel { scroll-margin-top: 14px; }
+    .shd { padding: 12px 16px 10px; border-bottom: 1px solid var(--border); display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+    .shd h3 { font-family: var(--font-heading); font-weight: 400; font-size: 1.35rem; color: var(--heading); }
+    .shd .num { font-family: var(--font-heading); color: var(--accent-hi); margin-right: 4px; }
+    .shd .where { color: var(--text-muted); font-size: .82rem; }
+    .shd .reward { margin-left: auto; font-size: .8rem; color: var(--epic); background: rgba(199,155,255,.1); border: 1px solid rgba(199,155,255,.25); padding: 2px 8px; border-radius: 12px; }
+
+    ol.steps { list-style: none; padding: 6px 10px 10px; display: grid; gap: 1px; }
+    .st { display: grid; grid-template-columns: 22px 26px minmax(0, 1fr); gap: 6px; padding: 7px 6px; border-radius: 3px; align-items: start; }
+    .st:hover { background: var(--surface); }
+    .st.done { opacity: .42; }
+    .chk { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--done); cursor: pointer; }
+    .n { color: var(--text-muted); font-size: .78rem; font-variant-numeric: tabular-nums; padding-top: 1px; }
+    .qn { color: var(--gold); font-weight: 600; }
+    a.qn:hover { text-decoration: underline; }
+    .do { color: var(--text); }
+    .sd { font-size: .8rem; color: var(--text-soft); margin-top: 2px; }
+    .sd b { color: var(--heading); font-weight: 600; }
+    .tag { display: inline-block; font-size: .62rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 0 5px; border-radius: 3px; line-height: 1.6; vertical-align: 1px; margin-left: 4px; }
+    .tag.ff { background: rgba(255,179,71,.16); color: var(--warn); }
+    .tag.in { background: rgba(199,155,255,.15); color: var(--epic); }
+    .tag.gold { background: rgba(255,210,84,.14); color: var(--gold); }
+    .coord { display: inline-flex; padding: 0 6px; border-radius: 3px; background: var(--surface-2); color: var(--accent-hi); font-size: .74rem; cursor: pointer; border: 0; white-space: nowrap; vertical-align: 1px; }
+    .coord:hover { background: var(--accent-tint); }
+
+    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; padding: 4px 16px 14px; }
+    .two h4 { font-family: var(--font-heading); font-weight: 400; color: var(--heading); font-size: 1rem; margin: 8px 0 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+    th { text-align: left; font-size: .66rem; letter-spacing: .07em; text-transform: uppercase; color: var(--text-muted); font-weight: 700; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+    td { padding: 6px 8px; border-bottom: 1px solid var(--border); color: var(--text-soft); vertical-align: top; }
+    tr:last-child td { border-bottom: 0; }
+    td:first-child { color: var(--heading); font-weight: 600; white-space: nowrap; }
+    .note { padding: 0 16px 14px; color: var(--text-muted); font-size: .8rem; }
+
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #0b2f40; border: 1px solid var(--accent); padding: 6px 14px; border-radius: 4px; font-size: .85rem; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 5; }
+    .toast.on { opacity: 1; }
+    footer { max-width: 1100px; margin: 14px auto 0; color: var(--text-muted); font-size: .75rem; text-align: center; }
+    @media (max-width: 640px) { .shd .reward { margin-left: 0; } .hero h2 { font-size: 1.5rem; } }
+  </style>
+</head>
+<body>
+<header>
+  <a class="brand" href="./">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6 6 1-4.5 4.5L18 20l-6-3-6 3 1.5-6.5L3 9l6-1z"/></svg>
+    </div>
+    <h1>Tier 0.5 Quest Chain <span>Dungeon Set 2 · WoW Forever</span></h1>
+  </a>
+  <a class="navlink" href="../">Crafting</a>
+  <a class="navlink" href="../dungeons/">Dungeons</a>
+  <a class="navlink" href="../duo/">Duo Guide</a>
+  <a class="navlink active" href="./">Tier 0.5</a>
+</header>
+
+<main>
+  <section class="panel hero">
+    <h2>Upgrade Tier 0 into Tier 0.5</h2>
+    <p>A level 60 chain of 29 steps. Each of the 8 Tier 0 pieces is traded in for its Tier 0.5 version at four points along the way, so <b>keep all 8 Tier 0 pieces in your bags</b>. Warriors, paladins, priests, shamans and druids pick a role version (tank, healer, damage) of each upgrade.</p>
+    <div class="need">
+      <div><b>Start</b>Level 58+, Tier 0 bracers, then <span id="npc-start"></span></div>
+      <div><b>Gold</b>About 100g in quest fees (20 + 40 + 40), plus materials</div>
+      <div><b>Reputation</b>Argent Dawn Honored, to buy the Hallowed Brazier</div>
+      <div><b>Group</b>5-player runs of Strat, BRD, DM, Scholo, LBRS and UBRS</div>
+    </div>
+    <div class="bar-row">
+      <div class="seg" id="faction"><button data-f="A">Alliance</button><button data-f="H">Horde</button></div>
+      <div class="prog"><div class="pbar"><i id="pbar"></i></div><span id="ptext">0 / 29</span></div>
+      <button class="linkbtn" id="reset">Reset ticks</button>
+    </div>
+    <nav class="stages" id="stages"></nav>
+  </section>
+
+  <div id="chain"></div>
+
+  <section class="panel" id="rewards">
+    <div class="shd"><h3>Rewards and lookups</h3></div>
+    <div class="two">
+      <div>
+        <h4>Role versions by class</h4>
+        <table>
+          <tr><th>Class</th><th>Pick one per upgrade</th></tr>
+          <tr><td>Warrior</td><td>Immoveable (tank), Unstoppable (damage)</td></tr>
+          <tr><td>Paladin</td><td>Merciful (healer), Radiant (damage), Divine Will (tank)</td></tr>
+          <tr><td>Priest</td><td>Dawn (healer), Twilight (shadow)</td></tr>
+          <tr><td>Shaman</td><td>Relief's (healer), Eruption's (elemental), Impact's (enhancement)</td></tr>
+          <tr><td>Druid</td><td>Feline, Astral, Guardian's, Mender's</td></tr>
+          <tr><td>Others</td><td>One set: Beastmaster's (hunter), Sorcerer's (mage), Darkmantle (rogue), Deathmist (warlock)</td></tr>
+        </table>
+      </div>
+      <div>
+        <h4>Bodley's relics (steps 20 and 23)</h4>
+        <table>
+          <tr><th>Relic</th><th>Where it drops</th></tr>
+          <tr><td>Druidical Remains</td><td>Hive'Regal silithid, Silithus <button class="coord" data-way="/way Silithus 59.0 86.1">59.0, 86.1</button></td></tr>
+          <tr><td>Starbreeze Village Relic</td><td>Frostmaul giants, Winterspring <button class="coord" data-way="/way Winterspring 61.8 68.6">61.8, 68.6</button></td></tr>
+          <tr><td>Brilliant Sword of Zealotry</td><td>Scarlet Praetorians, Tyr's Hand, Eastern Plaguelands <button class="coord" data-way="/way Eastern Plaguelands 76.1 72.3">76.1, 72.3</button></td></tr>
+          <tr><td>Soul Ashes of the Banished</td><td>Ghosts on Purgation Isle, Hillsbrad <button class="coord" data-way="/way Hillsbrad Foothills 19.0 77.4">19.0, 77.4</button></td></tr>
+        </table>
+        <h4>Brazier summons (steps 21 and 24)</h4>
+        <table>
+          <tr><th>Summon</th><th>Use the brazier in</th></tr>
+          <tr><td>Mor Grayhoof</td><td>War Master Voone's room, Lower Blackrock Spire</td></tr>
+          <tr><td>Isalien</td><td>Alzzin the Wildshaper's room, Dire Maul East</td></tr>
+          <tr><td>Jarien and Sothos</td><td>Balnazzar's room, Stratholme (Scarlet side)</td></tr>
+          <tr><td>Kormok</td><td>Ras Frostwhisper's room, Scholomance</td></tr>
+        </table>
+      </div>
+    </div>
+    <p class="note">Bodley gives you one relic and one summon at random each time: do whichever is in your quest log. Click a coordinate to copy a <code>/way</code> command.</p>
+  </section>
+</main>
+
+<footer>Quest data from WoW Forever (Wowhead Forever tooltips and QuestieDB). Ticks are saved in this browser.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  // f: shared quest ID, or {A, H} per faction. null = class-specific quest (no single link).
+  // Text may use {npc} / {city} / {sample} which switch with the faction toggle.
+  const FACTION = {
+    A: { npc: 'Deliana', city: 'Ironforge', where: 'The High Seat, Ironforge', way: '/way Ironforge 43.5 52.6', xy: '43.5, 52.6',
+         sample: '15 Winterspring Blood Samples (Winterspring beasts: frostsabers, shardtooth bears)', container: 'Sealed Blood Container' },
+    H: { npc: 'Mokvar', city: 'Orgrimmar', where: 'Grommash Hold, Orgrimmar', way: '/way Orgrimmar 35.0 38.3', xy: '35.0, 38.3',
+         sample: '15 Silithus Venom Samples (Silithus scorpids and spiders)', container: 'Sealed Venom Container' },
+  };
+  const C = (zone, x, y) => `<button class="coord" data-way="/way ${zone} ${x} ${y}" title="Copy /way for ${zone}">${x}, ${y}</button>`;
+  const HOME = () => `<button class="coord" data-way="${F().way}" title="Copy /way">${F().xy}</button>`;
+
+  const STAGES = [
+    { id: 'bracers', t: 'Bracers', where: '{npc}, {city}', reward: 'Bracers',
+      steps: [
+        { q: 'An Earnest Proposition', id: null, do: 'Bring {npc} your Tier 0 bracers, {sample} and 20g.', d: () => `${F().npc}: ${F().where} ${HOME()}. Step 2 starts here too.`, tags: ['gold:20g'] },
+      ] },
+    { id: 'revealer', t: 'The Ghost Revealer', where: 'Mux Manascrambler, Gadgetzan', reward: 'Belt + Gloves',
+      steps: [
+        { q: 'A Supernatural Device', id: { A: 8922, H: 8923 }, do: 'Take the {container} to Mux Manascrambler in Gadgetzan.', d: () => `Tanaris ${C('Tanaris', 52.4, 27.2)}` },
+        { q: 'The Ectoplasmic Distiller', id: 8921, do: 'Bring Mux 1 Delicate Arcanite Converter, 4 Greater Eternal Essence, 10 Stonescale Oil, 25 Volcanic Ash and 40g.', d: () => `Converter = Engineering, Essence = Enchanting, Oil = Alchemy. Volcanic Ash: piles by the lava in Burning Steppes ${C('Burning Steppes', 59.1, 43.6)}`, tags: ['gold:40g'] },
+        { q: 'Hunting for Ectoplasm', id: 8924, do: 'Use the distiller on ghosts: 12 Scorched (Silithus), 12 Frozen (Winterspring), 12 Stable (Eastern Plaguelands).', d: () => `<b>Bring Goblin Rocket Fuel</b>, the distiller uses it. Scorched: Southwind Village ${C('Silithus', 62.1, 52.6)} · Frozen: Highborne ghosts in Winterspring · Stable: ghosts in Eastern Plaguelands` },
+        { q: 'A Portable Power Source', id: 8925, do: 'Kill Magma Lord Bokk and bring his Magma Core to Mux.', d: () => `Burning Steppes ${C('Burning Steppes', 35.4, 57.8)}` },
+        { q: 'A Shifty Merchant', id: 8928, do: 'Buy a Fel Elemental Rod for 40g from Vi\'el the imp and bring it to Mux.', d: () => `Cave at the entrance of Darkwhisper Gorge, Winterspring ${C('Winterspring', 58.9, 78.4)}`, tags: ['gold:40g'] },
+        { q: 'Return to {npc}', id: { A: 8977, H: 8978 }, do: 'Bring the Extra-Dimensional Ghost Revealer back to {npc}.', d: () => `<b>Never throw the Ghost Revealer away</b>: Anthion and Bodley are only visible with it.` },
+        { q: 'Just Compensation', id: null, do: 'Hand {npc} your Tier 0 belt and gloves.', d: () => 'Upgraded on the spot.' },
+      ] },
+    { id: 'anthion', t: 'Anthion', where: 'outside Stratholme', reward: 'Boots + Legs + Shoulders',
+      steps: [
+        { q: 'In Search of Anthion', id: { A: 8929, H: 8930 }, do: 'Use the Ghost Revealer at the Stratholme main gate and talk to Anthion Harmon.', d: () => `Eastern Plaguelands ${C('Eastern Plaguelands', 26.1, 11.3)}` },
+        { q: 'Dead Man\'s Plea', id: 8945, do: 'Kill Baron Rivendare within 45 minutes to save Ysida Harmon, then talk to her.', d: () => 'Stratholme undead side. The timer starts when you enter. She gives you Ysida\'s Satchel.', tags: ['in:Stratholme'] },
+        { q: 'Proof of Life', id: 8946, do: 'Open the satchel and bring Ysida\'s Locket to Anthion.', d: () => '' },
+        { q: 'Anthion\'s Strange Request', id: 8947, do: 'Bring Anthion 3 Dark Iron Bars, 20 Enchanted Leather, 3 Mooncloth and 4 Cured Rugged Hides.', d: () => 'Crafted mats: Mining (Black Forge in BRD), Enchanting, Tailoring, Leatherworking. Buy them on the AH.' },
+        { q: 'Anthion\'s Old Friend', id: 8948, do: 'Take the Incomplete Banner of Provocation to Falrin Treeshaper.', d: () => 'The Athenaeum library in Dire Maul West.', tags: ['in:Dire Maul'] },
+        { q: 'Falrin\'s Vendetta', id: 8949, do: 'Bring Falrin 25 Ogre Warbeads.', d: () => 'Any ogre in Dire Maul (North is fastest) or the Spirestone ogres in Lower Blackrock Spire.', tags: ['in:Dire Maul / LBRS'] },
+        { q: 'The Instigator\'s Enchantment', id: 8950, do: 'Bring Falrin 1 Jeering Spectre\'s Essence, 4 Dark Runes and 8 Large Brilliant Shards.', d: () => 'Essence: Eldreth ghosts in DM West. Dark Runes: Scholomance mobs. Shards: Enchanting / AH.' },
+        { q: 'The Challenge', id: 9015, do: 'In the Ring of Law (BRD), plant the Banner of Provocation as Grimstone starts the event. Kill Theldren and his gladiators and bring the Top Piece of Lord Valthalak\'s Amulet to Anthion.', d: () => 'Plant the banner before the normal challenger appears. You keep the banner.', tags: ['in:Blackrock Depths'] },
+        { q: 'Anthion\'s Parting Words', id: null, do: 'Go back to {npc} and hand in your Tier 0 boots, legs and shoulders.', d: () => `${F().where} ${HOME()}` },
+      ] },
+    { id: 'bodley', t: 'Bodley', where: 'Blackrock Mountain', reward: 'Brazier of Invocation',
+      steps: [
+        { q: 'Bodley\'s Unfortunate Fate', id: { A: 8960, H: 9032 }, do: 'Use the Ghost Revealer inside Blackrock Mountain to find Bodley.', d: () => 'He floats by the Blackrock Spire entrance. Every Bodley quest is picked up and handed in here.' },
+        { q: 'Three Kings of Flame', id: 8961, do: 'Bring Bodley the Incendicite of Incendius, the Ember of Emberseer, the Ash of Asharell and a Hallowed Brazier.', d: () => `Lord Incendius (BRD) · Pyroguard Emberseer (UBRS) · <b>Executor Asharell</b>, in a cave in Burning Steppes ${C('Burning Steppes', 74.0, 66.0)} · Brazier: Argent Dawn quartermaster, Honored.`, tags: ['ff:Forever change', 'in:BRD + UBRS'] },
+        { q: 'Components of Importance', id: null, do: 'Bring Bodley the relic named in your quest.', d: () => 'One of four. See <a href="#rewards" class="qn">the relic table</a>.' },
+        { q: 'The Left Piece of Lord Valthalak\'s Amulet', id: null, do: 'Use the Brazier of Beckoning in the named dungeon room, kill the summon, and bring Bodley the Left Piece and the brazier.', d: () => 'One of four summons. See <a href="#rewards" class="qn">the summon table</a>.', tags: ['in:dungeon'] },
+        { q: 'I See Alcaz Island In Your Future...', id: 8970, do: 'Bring Bodley 20 Bloodkelp.', d: () => `Strashaz naga on Alcaz Island, Dustwallow Marsh ${C('Dustwallow Marsh', 75.9, 18.0)}` },
+        { q: 'More Components of Importance', id: null, do: 'Bring Bodley another relic.', d: () => 'Same four options as before.' },
+        { q: 'The Right Piece of Lord Valthalak\'s Amulet', id: null, do: 'Summon again with the brazier, kill the summon, and bring Bodley the Right Piece (it joins the amulet).', d: () => 'Same four options as before.', tags: ['in:dungeon'] },
+        { q: 'Final Preparations', id: 8994, do: 'Bring Bodley 40 Blackrock Bracers and 1 Flask of Supreme Power.', d: () => 'Bracers drop from Blackrock orcs in Blackrock Spire. Flask: Alchemy / AH.' },
+        { q: 'Mea Culpa, Lord Valthalak', id: 8995, do: 'In UBRS, clear The Beast\'s room and use the brazier to summon Lord Valthalak. Kill him, use the amulet on his corpse, then talk to his spirit.', d: () => 'Valthalak has his own loot table (staff, shield, cloak).', tags: ['in:UBRS'] },
+        { q: 'Return to Bodley', id: 8996, do: 'Give Bodley the Brazier of Beckoning.', d: () => 'He gives you the Brazier of Invocation, which summons any of these bosses again.' },
+      ] },
+    { id: 'final', t: 'Final upgrade', where: '{npc}, {city}', reward: 'Helm + Chest',
+      steps: [
+        { q: 'Back to the Beginning', id: { A: 8997, H: 8998 }, do: 'Report to {npc} in {city}.', d: () => `${F().where} ${HOME()}` },
+        { q: 'Saving the Best for Last', id: null, do: 'Hand {npc} your Tier 0 helm and chest.', d: () => 'Set complete.' },
+      ] },
+  ];
+
+  const KEY = 't05-done', FKEY = 't05-faction';
+  let done = {}; try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+  let fac = localStorage.getItem(FKEY) === 'H' ? 'H' : 'A';
+  const F = () => FACTION[fac];
+  const fill = s => s.replace(/\{(\w+)\}/g, (m, k) => F()[k] ?? m);
+  const TOTAL = STAGES.reduce((n, s) => n + s.steps.length, 0);
+
+  function render() {
+    document.querySelectorAll('#faction button').forEach(b => b.classList.toggle('on', b.dataset.f === fac));
+    document.getElementById('npc-start').textContent = `${F().npc} in ${F().city}`;
+    let n = 0, html = '';
+    for (const [si, s] of STAGES.entries()) {
+      html += `<section class="panel" id="${s.id}"><div class="shd"><h3><span class="num">${si + 1}.</span>${s.t}</h3><span class="where">${fill(s.where)}</span><span class="reward">Reward: ${s.reward}</span></div><ol class="steps">`;
+      for (const st of s.steps) {
+        n++;
+        const key = 's' + n, id = st.id && (typeof st.id === 'object' ? st.id[fac] : st.id);
+        const name = fill(st.q);
+        const qn = id ? `<a class="qn" href="https://www.wowhead.com/forever/quest=${id}" target="_blank" rel="noopener">${name}</a>` : `<span class="qn">${name}</span>`;
+        const tags = (st.tags || []).map(t => { const [c, l] = t.split(':'); return `<span class="tag ${c}">${l}</span>`; }).join('');
+        const d = st.d();
+        html += `<li class="st${done[key] ? ' done' : ''}"><input type="checkbox" class="chk" data-k="${key}"${done[key] ? ' checked' : ''}><span class="n">${n}</span><div>${qn}${tags}<div class="do">${fill(st.do)}</div>${d ? `<div class="sd">${d}</div>` : ''}</div></li>`;
+      }
+      html += '</ol></section>';
+    }
+    document.getElementById('chain').innerHTML = html;
+    progress();
+  }
+
+  function progress() {
+    let n = 0, c = 0, chips = '';
+    for (const s of STAGES) {
+      let sc = 0;
+      for (let i = 0; i < s.steps.length; i++) { n++; if (done['s' + n]) { c++; sc++; } }
+      chips += `<a href="#${s.id}" class="${sc === s.steps.length ? 'full' : ''}">${s.t} ${sc}/${s.steps.length}</a>`;
+    }
+    document.getElementById('stages').innerHTML = chips;
+    document.getElementById('pbar').style.width = (100 * c / TOTAL) + '%';
+    document.getElementById('ptext').textContent = `${c} / ${TOTAL}`;
+  }
+
+  const toastEl = document.getElementById('toast'); let tt;
+  const toast = m => { toastEl.textContent = m; toastEl.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('on'), 1600); };
+
+  document.addEventListener('click', e => {
+    const c = e.target.closest('.coord');
+    if (c) { navigator.clipboard?.writeText(c.dataset.way).then(() => toast('Copied ' + c.dataset.way), () => toast(c.dataset.way)); return; }
+    const f = e.target.closest('#faction button');
+    if (f) { fac = f.dataset.f; localStorage.setItem(FKEY, fac); render(); return; }
+    if (e.target.id === 'reset' && confirm('Clear all ticks?')) { done = {}; localStorage.removeItem(KEY); render(); }
+  });
+  document.addEventListener('change', e => {
+    const k = e.target.dataset?.k; if (!k) return;
+    if (e.target.checked) done[k] = 1; else delete done[k];
+    localStorage.setItem(KEY, JSON.stringify(done));
+    e.target.closest('.st').classList.toggle('done', e.target.checked);
+    progress();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
