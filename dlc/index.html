@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DisconnectedLC preview</title>
+<style>
+  :root {
+    --bg: rgba(15,15,18,.94); --edge: #333338; --accent: #e6a842; --title: #ffdb8c;
+    --done: #54cc73; --bad: #ff5959; --muted: #8c8c94; --epic: #a335ee; --rare: #0070dd;
+    --gold: #ffd100;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b0b0d; color: #ddd; font: 12px/1.35 "Segoe UI", Arial, sans-serif; overflow-x: hidden; }
+
+  /* controls above the screens */
+  .top { display: flex; gap: 14px; align-items: center; padding: 8px 14px; flex-wrap: wrap; background: #141417; border-bottom: 1px solid #26262b; }
+  .top .t { color: var(--title); font-size: 15px; font-weight: 600; }
+  .top select { max-width: 300px; }
+  #roster { position: absolute; z-index: 20; background: #0d0d0f; border: 1px solid var(--edge); padding: 8px; display: none; }
+
+  /* two game screens */
+  .screens { display: flex; gap: 12px; padding: 12px; flex-wrap: wrap; justify-content: center; }
+  .shot { display: flex; flex-direction: column; gap: 4px; }
+  .cap { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+  .holder { position: relative; overflow: hidden; border: 1px solid #2a2a2e; }
+  .screen { position: absolute; left: 0; top: 0; width: 1100px; height: 660px; transform-origin: 0 0; overflow: hidden;
+    background: #2a1a14; font-size: 12px; }
+  /* a plain floor + wall so it reads as "in a dungeon", nothing fancy */
+  .screen .wall { position: absolute; left: 0; right: 0; top: 0; height: 270px; background: #1d1310; }
+  .screen .floor { position: absolute; left: 0; right: 0; top: 270px; bottom: 0; background: #3a251b; }
+  .screen .lava { position: absolute; left: 690px; top: 380px; width: 330px; height: 90px; background: #6b2c12; border-radius: 50%; }
+  .screen .boss { position: absolute; left: 520px; top: 245px; width: 130px; height: 50px; background: #24160f; border-radius: 50%; }
+
+  /* unit frames */
+  .uf { position: absolute; width: 232px; height: 62px; }
+  .uf .port { position: absolute; left: 0; top: 0; width: 62px; height: 62px; border-radius: 50%; background: #333; border: 3px solid #b8a37a;
+    color: #000; font: 700 22px/56px Georgia, serif; text-align: center; }
+  .uf .plate { position: absolute; left: 52px; top: 8px; right: 0; height: 48px; background: rgba(0,0,0,.75); border: 2px solid #8f8366; border-left: none; padding: 2px 6px 0 16px; }
+  .uf .nm { color: var(--gold); font-size: 12px; height: 16px; overflow: hidden; white-space: nowrap; }
+  .uf .lvl { position: absolute; right: 4px; top: 2px; color: var(--gold); font-size: 11px; }
+  .bar { height: 11px; margin-top: 2px; background: #111; position: relative; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; }
+  .bar span { position: absolute; left: 0; right: 0; top: -2px; text-align: center; font-size: 10px; color: #fff; text-shadow: 0 0 2px #000; }
+
+  /* minimap */
+  .mm { position: absolute; right: 16px; top: 24px; width: 140px; height: 140px; border-radius: 50%; background: #4b3a2a; border: 4px solid #8f8366; overflow: hidden; }
+  .mm .road { position: absolute; left: 30px; top: 70px; width: 100px; height: 8px; background: #6a5440; transform: rotate(-25deg); }
+  .mm .dot { position: absolute; left: 70px; top: 70px; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 12px solid #fff; }
+  .zone { position: absolute; right: 16px; top: 5px; width: 140px; text-align: center; color: var(--gold); font-size: 12px; }
+  .clock { position: absolute; right: 22px; top: 156px; background: rgba(0,0,0,.7); border: 1px solid #555; color: #fff; font-size: 11px; padding: 0 5px; }
+
+  /* raid frames */
+  .raid { position: absolute; left: 14px; top: 88px; display: grid; grid-template-columns: repeat(3, 74px); gap: 2px; }
+  .rf { height: 28px; background: #111; border: 1px solid #000; position: relative; font-size: 10px; }
+  .rf i { position: absolute; left: 0; top: 0; bottom: 0; }
+  .rf b { position: absolute; left: 3px; top: 7px; font-weight: normal; color: #fff; text-shadow: 0 0 2px #000; white-space: nowrap; overflow: hidden; right: 2px; }
+  .rf.me { outline: 1px solid #fff; }
+
+  /* chat */
+  .chatbox { position: absolute; left: 14px; top: 468px; width: 360px; height: 150px; }
+  .chattabs { display: flex; gap: 2px; }
+  .chattabs div { background: rgba(0,0,0,.55); color: var(--gold); padding: 2px 10px; font-size: 11px; border-radius: 3px 3px 0 0; }
+  .chattabs div.off { color: #9a9a9a; }
+  .chat { height: 130px; overflow-y: auto; padding: 3px 6px; background: rgba(0,0,0,.35); font-size: 12px; text-shadow: 0 0 2px #000; }
+  .chat div { margin: 1px 0; }
+  .chatinput { position: absolute; left: 14px; top: 622px; width: 360px; height: 20px; background: rgba(0,0,0,.6); border: 1px solid #444; color: #777; font-size: 11px; padding: 2px 6px; }
+
+  /* action bars + bags + micro menu */
+  .ab { position: absolute; left: 392px; display: flex; gap: 3px; }
+  .ab div { width: 34px; height: 34px; background: #1e1e22; border: 1px solid #000; outline: 1px solid #4a4a4a; position: relative; }
+  .ab div span { position: absolute; right: 2px; top: 1px; color: #ccc; font-size: 10px; }
+  .xp { position: absolute; left: 392px; top: 652px; width: 441px; height: 6px; background: #1a0f2a; border: 1px solid #000; }
+  .bags { position: absolute; right: 16px; top: 618px; display: flex; gap: 3px; }
+  .bags div { width: 30px; height: 30px; background: #3a2a1a; border: 1px solid #000; outline: 1px solid #5a4a3a; }
+  .micro { position: absolute; right: 16px; top: 584px; display: flex; gap: 2px; }
+  .micro div { width: 20px; height: 26px; background: #3a1616; border: 1px solid #000; outline: 1px solid #6a3a2a; }
+
+  /* addon frames placed on the screen */
+  .addon-main { position: absolute; left: 262px; top: 52px; width: 600px; }
+  .addon-pop { position: absolute; left: 870px; top: 214px; }
+  .addon-r { position: absolute; left: 262px; top: 84px; width: 480px; }
+  .closedhint { position: absolute; left: 400px; top: 160px; color: #ddd; background: rgba(0,0,0,.6); padding: 6px 10px; border: 1px solid #444; }
+
+  /* addon look (ForeverKit style) */
+  .panel { background: var(--bg); border: 1px solid var(--edge); position: relative; }
+  .panel::before, .popup::before, .modal::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+  .ptitle { color: var(--title); font-size: 14px; font-weight: 600; padding: 8px 12px 2px 14px; }
+  .psub { color: var(--muted); font-size: 11px; padding: 0 12px 6px 14px; }
+  .x { position: absolute; right: 8px; top: 6px; color: var(--muted); cursor: pointer; font-size: 14px; }
+  .tabs { display: flex; gap: 2px; padding: 0 12px 0 14px; border-bottom: 1px solid var(--edge); }
+  .tab { padding: 6px 12px; cursor: pointer; color: var(--muted); border: 1px solid transparent; border-bottom: none; }
+  .tab.on { color: var(--title); border-color: var(--edge); background: #18181c; }
+  .page { padding: 10px 12px 12px 14px; }
+  #page { height: 335px; overflow-y: auto; }
+  td.wear { max-width: 100px; overflow: hidden; text-overflow: ellipsis; }
+  .box table { table-layout: fixed; }
+  .box td { overflow: hidden; text-overflow: ellipsis; }
+  .box td.r { width: 58px; }
+  button { background: #1d1d22; color: #eee; border: 1px solid var(--edge); padding: 3px 10px; font: inherit; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button:disabled { color: #555; border-color: #262629; cursor: default; }
+  button.primary { border-color: var(--accent); color: var(--title); }
+  input[type=text], input[type=number], select { background: #101013; color: #eee; border: 1px solid var(--edge); padding: 3px 5px; font: inherit; }
+  input[type=number] { width: 54px; }
+  table { border-collapse: collapse; width: 100%; }
+  th { text-align: left; color: var(--muted); font-weight: normal; font-size: 11px; padding: 3px 4px; border-bottom: 1px solid var(--edge); }
+  td { padding: 3px 4px; border-bottom: 1px solid #1c1c20; white-space: nowrap; }
+  tr.click:hover td { background: #22222a; cursor: pointer; }
+  td.r, th.r { text-align: right; }
+  .muted { color: var(--muted); } .accent { color: var(--accent); } .good { color: var(--done); } .bad { color: var(--bad); }
+  .q4 { color: var(--epic); } .q3 { color: var(--rare); }
+  .ico { display: inline-block; width: 16px; height: 16px; vertical-align: -3px; border: 1px solid #000; margin-right: 4px; }
+  .cols { display: grid; grid-template-columns: 190px 1fr; gap: 10px; }
+  .box { border: 1px solid var(--edge); background: #111114; padding: 6px; }
+  .h { color: var(--title); margin: 10px 0 4px; font-weight: 600; }
+  .h:first-child { margin-top: 0; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 0; }
+  .opt { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; }
+  .opt label { display: flex; gap: 6px; align-items: center; }
+  .note { color: var(--muted); font-size: 11px; margin: 4px 0 6px; }
+  .c-raid { color: #ff7f00; } .c-warn { color: #ff4809; } .c-officer { color: #40c040; } .c-guild { color: #40ff40; }
+  .c-whisper { color: #ff80ff; } .c-addon { color: #e6a842; } .c-sys { color: #ffff00; }
+  .popup { width: 220px; background: #0d0d0f; border: 1px solid var(--edge); position: relative; }
+  .popup .body { padding: 4px 10px 10px 14px; }
+  .popup button { display: block; width: 100%; margin-top: 4px; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; z-index: 30; }
+  .modal { width: 340px; background: #0d0d0f; border: 1px solid var(--edge); padding: 12px 14px; position: relative; }
+  .hidden-msg { color: var(--muted); padding: 20px 10px; text-align: center; }
+  .trade { border: 1px solid #5a4520; background: #17130b; padding: 8px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <span class="t">DisconnectedLC preview</span>
+  <label>Right screen: <select id="viewAs"></select></label>
+  <button id="btnRandom">Random raider</button>
+  <button id="btnRoster">Who sees rolls</button>
+  <label><input type="checkbox" id="autoRespond" checked> Rest of the raid answers by itself</label>
+  <button id="btnReset">Reset everything</button>
+  <span class="muted" id="viewNote"></span>
+</div>
+<div id="roster"></div>
+
+<div class="screens">
+  <div class="shot">
+    <div class="cap">Meguh's screen: loot master</div>
+    <div class="holder" id="hold1"><div class="screen" id="scr1">
+      <div class="wall"></div><div class="floor"></div><div class="lava"></div><div class="boss"></div>
+      <div class="uframes" data-who="Meguh"></div>
+      <div class="zone">Molten Core</div><div class="mm"><div class="road"></div><div class="dot"></div></div><div class="clock">21:47</div>
+      <div class="raid" data-who="Meguh"></div>
+      <div class="chatbox"><div class="chattabs"><div>General</div><div class="off">Combat Log</div><div class="off">Loot</div></div><div class="chat" id="chat"></div></div>
+      <div class="chatinput">Press Enter to chat</div>
+      <div class="hud"></div>
+      <div class="panel addon-main" id="mlWin">
+        <div class="ptitle">DisconnectedLC</div><span class="x" onclick="toggleML(false)">✕</span>
+        <div class="psub">Loot council: hand out loot and keep a record of who got what.</div>
+        <div class="tabs" id="tabs"></div>
+        <div class="page" id="page"></div>
+      </div>
+      <div class="closedhint" id="mlClosed" style="display:none">DisconnectedLC is closed. <button onclick="toggleML(true)">/dlc</button></div>
+      <div class="addon-pop" id="mlPopup"></div>
+    </div></div>
+  </div>
+
+  <div class="shot">
+    <div class="cap" id="rCap">Raid member's screen</div>
+    <div class="holder" id="hold2"><div class="screen" id="scr2">
+      <div class="wall"></div><div class="floor"></div><div class="lava"></div><div class="boss"></div>
+      <div class="uframes" data-who=""></div>
+      <div class="zone">Molten Core</div><div class="mm"><div class="road"></div><div class="dot"></div></div><div class="clock">21:47</div>
+      <div class="raid" data-who=""></div>
+      <div class="chatbox"><div class="chattabs"><div>General</div><div class="off">Combat Log</div><div class="off">Loot</div></div><div class="chat" id="rChat"></div></div>
+      <div class="chatinput">Press Enter to chat</div>
+      <div class="hud"></div>
+      <div class="panel addon-r" id="rWin">
+        <div class="ptitle" id="rWinTitle"></div><span class="x" onclick="toggleR(false)">✕</span>
+        <div class="page" id="rPage"></div>
+      </div>
+      <div class="closedhint" id="rClosed" style="display:none">DisconnectedLC is closed. <button onclick="toggleR(true)">/dlc</button></div>
+      <div class="addon-pop" id="rPopup"></div>
+    </div></div>
+  </div>
+</div>
+<div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------- made-up raid
+const CLASS_COLORS = { Warrior: "#c69b6d", Mage: "#3fc7eb", Priest: "#ffffff", Rogue: "#fff468", Druid: "#ff7c0a",
+  Hunter: "#aad372", Warlock: "#8788ee", Paladin: "#f48cba", Shaman: "#0070dd" };
+const RANKS = ["Guild Master", "Officer", "Raider", "Trial"];
+const ML = "Meguh";
+const ROSTER = [ // name, class, guild rank index, raid rank (2 leader, 1 assist), has the addon
+  ["Meguh", "Warlock", 0, 2, true], ["Thrall", "Shaman", 1, 1, true], ["Brakk", "Warrior", 1, 0, true],
+  ["Lunara", "Druid", 2, 1, true], ["Vexa", "Mage", 2, 0, true], ["Grimtusk", "Warrior", 2, 0, true],
+  ["Sylla", "Priest", 2, 0, true], ["Korr", "Hunter", 2, 0, false], ["Nyx", "Rogue", 2, 0, true],
+  ["Zalaj", "Priest", 1, 0, true], ["Durg", "Warrior", 3, 0, false], ["Moonfeather", "Druid", 3, 0, true],
+  ["Kel", "Rogue", 2, 0, true], ["Ashka", "Warlock", 3, 0, false], ["Rhok", "Paladin", 2, 0, true],
+];
+const ITEMS = [
+  { name: "Onslaught Girdle", q: 4, slot: "Waist", src: "loot", for: ["Warrior", "Paladin"] },
+  { name: "Mish'undare, Circlet of the Mind Flayer", q: 4, slot: "Head", src: "loot", for: ["Priest", "Mage", "Warlock", "Druid", "Shaman"] },
+  { name: "Band of Accuria", q: 4, slot: "Finger", src: "loot", for: ["Warrior", "Rogue", "Hunter", "Paladin"] },
+  { name: "Cloak of the Shrouded Mists", q: 4, slot: "Back", src: "bag", tradeMin: 112, for: ["Rogue", "Hunter", "Druid", "Warrior"] },
+  { name: "Robe of Volatile Power", q: 4, slot: "Chest", src: "bag", tradeMin: 38, for: ["Mage", "Warlock", "Priest"] },
+  { name: "Lifegiving Gem", q: 4, slot: "Trinket", src: "bag", boe: true, for: ["Warrior"] },
+  { name: "Gloves of the Hypnotic Flame", q: 3, slot: "Hands", src: "bag", boe: true, for: ["Mage", "Warlock", "Priest", "Shaman"] },
+];
+const WORN = { Head: ["Crown of Destruction", "Circlet of Prophecy", "Lionheart Helm", "Netherwind Crown"],
+  Waist: ["Belt of Might", "Brigam Girdle", "Mana Igniting Cord"], Finger: ["Quick Strike Ring", "Don Julio's Band", "Ring of Spell Power"],
+  Back: ["Cape of the Black Baron", "Sapphiron Drape", "Shroud of Pure Thought"], Chest: ["Robes of Prophecy", "Arcanist Robes", "Breastplate of Might"],
+  Trinket: ["Hand of Justice", "Blackhand's Breadth", "Mark of the Champion"], Hands: ["Gauntlets of Might", "Arcanist Gloves", "Felheart Gloves"] };
+const PASS = 6, DAY = 86400000;
+
+// ---------------------------------------------------------------- settings: the addon's defaults
+function defaults() {
+  return {
+    Channel: "RAID", LootChannel: "RAID", RecentDays: 30,
+    Loot: {
+      Announcement: "Whisper me for loot", RaidWarning: false, ShowPass: true, Resubmit: true,
+      ResolveRolls: true, RollAnnounce: false, SuppressResponses: false, Acknowledge: true,
+      RaidVisibility: [true, false, false], VisRank: 1, HideKeyphrases: false, Timer: 30,
+      Buttons: [[true, "Main Spec", "need"], [true, "Off Spec", "greed"], [true, "Disenchant", "disenchant"], [false, "Minor Upgrade", "minor"]],
+    },
+    Bags: { NoTrade: false },
+  };
+}
+function seedHistory() {
+  const now = Date.now(), h = [];
+  const add = (d, name, item, resp) => h.push({ uid: uid(), t: now - d * DAY, name, item, q: 4, resp, by: ML });
+  add(2, "Brakk", "Crown of Destruction", "Main Spec"); add(2, "Vexa", "Netherwind Crown", "Main Spec");
+  add(9, "Brakk", "Gauntlets of Might", "Main Spec"); add(9, "Sylla", "Circlet of Prophecy", "Main Spec");
+  add(16, "Nyx", "Quick Strike Ring", "Main Spec"); add(16, "Grimtusk", "Belt of Might", "Off Spec");
+  add(23, "Lunara", "Sapphiron Drape", "Main Spec"); add(41, "Korr", "Don Julio's Band", "Main Spec");
+  add(55, "Vexa", "Arcanist Robes", "Disenchant");
+  return h;
+}
+const uid = () => Math.random().toString(36).slice(2);
+
+let db, state;
+function load() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem("dlc-playground")); } catch (e) {}
+  db = saved && saved.db ? saved.db : defaults();
+  state = { tab: "loot", raider: randomRaider(), history: saved && saved.history ? saved.history : seedHistory(),
+    dist: null, call: null, histMode: "awards", search: "", items: ITEMS.map(i => ({ ...i })), lines: [] };
+}
+function save() { localStorage.setItem("dlc-playground", JSON.stringify({ db, history: state.history })); }
+function randomRaider(not) {
+  const pool = ROSTER.filter(r => r[0] !== ML && r[0] !== not);
+  return pool[Math.floor(Math.random() * pool.length)][0];
+}
+
+// ---------------------------------------------------------------- helpers
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const member = n => ROSTER.find(r => r[0] === n);
+const hasAddon = n => member(n)[4];
+const cls = n => member(n) ? member(n)[1] : "?";
+const cname = n => `<span style="color:${CLASS_COLORS[cls(n)] || "#ccc"}">${esc(n)}</span>`;
+const link = (name, q) => `<span class="q${q || 4}">[${esc(name)}]</span>`;
+const icon = q => `<span class="ico" style="background:${q === 3 ? "#0a3f7a" : "#5a1f86"}"></span>`;
+const label = i => i === PASS ? "Pass" : (db.Loot.Buttons[i - 1] && db.Loot.Buttons[i - 1][1]) || "#" + i;
+function respIndex(word) {
+  word = word.trim().toLowerCase();
+  for (let i = 0; i < 4; i++) { const b = db.Loot.Buttons[i]; if (b[0] && (b[2].toLowerCase() === word || b[1].toLowerCase() === word)) return i + 1; }
+  return word === "pass" ? PASS : null;
+}
+const recent = name => state.history.filter(h => h.name === name && h.t >= Date.now() - db.RecentDays * DAY);
+const ago = t => { const d = Math.floor((Date.now() - t) / DAY); return d <= 0 ? "today" : d === 1 ? "1 day ago" : d + " days ago"; };
+const secsLeft = d => d && d.timer ? Math.max(0, d.timer - Math.floor((Date.now() - d.started) / 1000)) : null;
+
+// the rule from Comm.lua: only the loot master's settings count
+function seesResponses(name) {
+  if (name === ML) return true;
+  const m = member(name), v = db.Loot.RaidVisibility;
+  if (!m[4]) return false;                       // no addon: only raid chat
+  if (v[1]) return true;                         // whole raid
+  if (v[0] && m[3] > 0) return true;             // leader + assists
+  if (v[2] && m[2] <= db.Loot.VisRank) return true; // guild ranks 0..VisRank
+  return false;
+}
+
+// ---------------------------------------------------------------- chat: every line knows who can see it
+// to: "raid" (everyone), "officer" (guild rank <= 1), "self:<name>" (addon print), "w:<a>:<b>" (whisper between two)
+function line(kind, html, to) { state.lines.push({ kind, html, to }); renderChats(); }
+function canSee(l, viewer) {
+  if (l.to === "raid") return true;
+  if (l.to === "officer") return member(viewer)[2] <= 1;
+  if (l.to.startsWith("self:")) return l.to.slice(5) === viewer;
+  if (l.to.startsWith("w:")) { const [, a, b] = l.to.split(":"); return viewer === a || viewer === b; }
+  return false;
+}
+function chatHTML(viewer) {
+  return state.lines.filter(l => canSee(l, viewer)).map(l => {
+    let h = l.html;
+    if (l.kind === "whisper") { const [, a, b] = l.to.split(":"); h = viewer === a ? `To [${cname(b)}]: ${h}` : `[${cname(a)}] whispers: ${h}`; }
+    return `<div class="c-${l.kind}">${h}</div>`;
+  }).join("");
+}
+function renderChats() {
+  for (const [id, who] of [["chat", ML], ["rChat", state.raider]]) {
+    const el = $(id), atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 30;
+    el.innerHTML = chatHTML(who);
+    if (atEnd) el.scrollTop = 1e9;
+  }
+}
+function say(text, channel = "RAID", from = ML) {
+  channel = channel.toUpperCase();
+  const pre = { RAID: "[Raid] ", RAID_WARNING: "[Raid Warning] ", OFFICER: "[Officer] " }[channel] || "";
+  line(channel === "OFFICER" ? "officer" : channel === "RAID_WARNING" ? "warn" : "raid", `${pre}[${cname(from)}]: ${text}`, channel === "OFFICER" ? "officer" : "raid");
+}
+const print = (who, text) => line("addon", `<span class="accent">DisconnectedLC</span> ${text}`, "self:" + who);
+const whisper = (from, to, text) => line("whisper", text, `w:${from}:${to}`);
+
+// ---------------------------------------------------------------- distribution (Loot.lua)
+function uniqueRoll(d, name) {
+  let roll = 1 + Math.floor(Math.random() * 100);
+  if (db.Loot.ResolveRolls) {
+    const used = new Set(Object.entries(d.responses).filter(([n, r]) => n !== name && r.roll).map(([, r]) => r.roll));
+    let tries = 0; while (used.has(roll) && tries++ < 200) roll = 1 + Math.floor(Math.random() * 100);
+  }
+  return roll;
+}
+function startDistribution(i) {
+  const item = state.items[i];
+  if (state.dist) { print(ML, '<span class="bad">Finish or cancel the current distribution first.</span>'); return; }
+  const L = db.Loot;
+  const d = { item, source: item.src, responses: {}, started: Date.now(), timer: +L.Timer || 0, timers: [], answered: {} };
+  state.dist = d;
+  const warn = L.RaidWarning ? "RAID_WARNING" : "RAID";
+  say("--------------------------");
+  say("NOW DISTRIBUTING: " + link(item.name, item.q) + (item.src === "bag" ? " (from bags)" : ""), warn);
+  if (d.timer > 0) say("Time to respond: " + d.timer + " seconds");
+  if (L.Announcement) say(esc(L.Announcement));
+  if (!L.HideKeyphrases) L.Buttons.forEach(b => { if (b[0] && b[2]) say(esc(b[2]) + " : " + esc(b[1])); });
+  say("--------------------------");
+  if (d.timer > 0) d.tick = setInterval(() => { if (secsLeft(d) === 0) clearInterval(d.tick); renderLive(); }, 1000);
+  if ($("autoRespond").checked) simulateRaid(d);
+  state.tab = "loot";
+  render();
+}
+function simulateRaid(d) {
+  ROSTER.forEach(([name, klass, , , addon]) => {
+    if (name === ML) return;
+    const wants = d.item.for.includes(klass), r = Math.random();
+    const resp = wants ? (r < 0.75 ? 1 : r < 0.9 ? 2 : PASS) : (r < 0.15 ? 2 : r < 0.3 ? 3 : PASS);
+    if (!addon && resp === PASS) return;           // no addon and not interested: they just say nothing
+    const delay = 1500 + Math.random() * Math.min(18000, (d.timer || 20) * 700);
+    d.timers.push(setTimeout(() => {
+      // the raider you're watching only answers when you click for them
+      if (state.dist !== d || name === state.raider || d.answered[name]) return;
+      if (!addon) { const word = db.Loot.Buttons[resp - 1][2]; whisper(name, ML, esc(word)); onWhisperKeyword(name, word); }
+      else answer(name, resp);
+      if (addon && resp === 2 && wants && Math.random() < 0.25)
+        d.timers.push(setTimeout(() => { if (state.dist === d && name !== state.raider) answer(name, 1); }, 2500));
+    }, delay));
+  });
+}
+// a raider clicks a pop-up button (Loot.lua ns.Respond -> LootRsp to the loot master)
+function answer(name, i) {
+  const d = state.dist; if (!d) return;
+  d.answered[name] = i;
+  if (db.Loot.Acknowledge) print(name, i === PASS ? "You passed on this item." : "You responded with " + esc(label(i)) + ".");
+  recordResponse(name, i);
+}
+function recordResponse(name, response) {
+  const d = state.dist, L = db.Loot;
+  if (!d) return;
+  if (secsLeft(d) === 0) { whisper(ML, name, "The time to respond for this item has expired. Responses are no longer being accepted!"); return; }
+  let r = d.responses[name];
+  const changed = r && r.response != null;
+  if (changed && !L.Resubmit) return;
+  r = r || {}; d.responses[name] = r;
+  r.response = response;
+  if (!r.roll && response !== PASS) r.roll = uniqueRoll(d, name);
+  if (!r.equipped) { const w = WORN[d.item.slot]; r.equipped = w[Math.floor(Math.random() * w.length)]; }
+  if (!L.SuppressResponses && response < 5) {
+    let text = changed ? `${cname(name)} changed their response to ${esc(label(response))}` : `${cname(name)} (${cls(name)}): ${esc(label(response))}`;
+    if (L.RollAnnounce && r.roll) text += " (Rolled " + r.roll + ")";
+    const ch = db.LootChannel.toUpperCase();
+    if (ch === "RAID" && !L.RaidVisibility[1]) print(ML, text);   // whole raid off: not in raid chat
+    else say(text, ch);
+  }
+  renderLive();
+}
+function onWhisperKeyword(name, word) { const i = respIndex(word); if (i && state.dist) recordResponse(name, i); }
+function responseRows(d) {
+  const rows = [];
+  for (const [name, r] of Object.entries(d.responses)) {
+    if (r.response == null || (r.response === PASS && !db.Loot.ShowPass)) continue;
+    const rec = recent(name);
+    rows.push({ name, response: r.response, roll: r.roll, equipped: r.equipped, recent: rec, nRecent: rec.length, rank: RANKS[member(name)[2]] });
+  }
+  rows.sort((a, b) => a.response - b.response || a.nRecent - b.nRecent || (b.roll || 0) - (a.roll || 0));
+  return rows;
+}
+function announceResponses() {
+  const by = {};
+  responseRows(state.dist).forEach(r => { if (r.response < 5) (by[r.response] = by[r.response] || []).push(r.name + (r.roll ? ` (${r.roll})` : "")); });
+  for (let i = 1; i <= 4; i++) if (by[i]) say(esc(label(i)) + ": " + by[i].join(", "));
+}
+function endDistribution(done) {
+  const d = state.dist; if (!d) return;
+  clearInterval(d.tick); d.timers.forEach(clearTimeout);
+  if (!done) say("Distribution of " + link(d.item.name, d.item.q) + " was cancelled.");
+  state.dist = null;
+  render();
+}
+function award(name) {
+  const d = state.dist, r = d.responses[name];
+  d.winner = { name, label: r && r.response < 5 ? label(r.response) : null };
+  if (d.source === "loot") { print(ML, `Master loot: ${link(d.item.name, d.item.q)} given to ${cname(name)}.`); finishAward(); return; }
+  if (db.Bags.NoTrade) { finishAward(); return; }
+  d.awaitTrade = true;
+  print(ML, `Trading ${cname(name)}: ${link(d.item.name, d.item.q)} goes into the trade window by itself.`);
+  renderLive();
+}
+function finishAward() {
+  const d = state.dist, w = d.winner;
+  say(`${cname(w.name)} receives ${link(d.item.name, d.item.q)}` + (w.label ? ` (${esc(w.label)})` : ""), db.Channel);
+  state.history.unshift({ uid: uid(), t: Date.now(), name: w.name, item: d.item.name, q: d.item.q, resp: w.label || "-", by: ML });
+  state.items.splice(state.items.indexOf(d.item), 1);
+  save();
+  endDistribution(true);
+}
+function tradeDone() { line("sys", "Trade complete.", "w:" + ML + ":" + state.dist.winner.name); finishAward(); }
+function tradeCancel() { line("sys", "Trade cancelled.", "w:" + ML + ":" + state.dist.winner.name); state.dist.awaitTrade = false; state.dist.winner = null; renderLive(); }
+
+// ---------------------------------------------------------------- pop-up (what every addon user gets)
+function popupHTML(who) {
+  const d = state.dist;
+  if (!d || !hasAddon(who)) return "";
+  const left = secsLeft(d), mine = d.answered[who], canChange = !mine || db.Loot.Resubmit;
+  let h = `<div class="popup"><div class="ptitle">Loot from ${ML}</div><div class="body">
+    <div>${icon(d.item.q)}${link(d.item.name, d.item.q)}</div>
+    <div class="muted" style="margin:4px 0 2px">You received ${recent(who).length} item(s) in the last ${db.RecentDays} days</div>`;
+  if (left !== null) h += `<div class="accent">${left > 0 ? left + "s to respond" : "Time is up"}</div>`;
+  if (mine) h += `<div class="good" style="margin-top:4px">You answered: ${esc(label(mine))}</div>`;
+  if (canChange) {
+    db.Loot.Buttons.forEach((b, i) => { if (b[0]) h += `<button onclick="answer('${who}',${i + 1})" ${left === 0 ? "disabled" : ""}>${esc(b[1])}</button>`; });
+    h += `<button onclick="answer('${who}',${PASS})" ${left === 0 ? "disabled" : ""}>Pass</button>`;
+  }
+  return h + `</div></div>`;
+}
+
+// ---------------------------------------------------------------- loot master window
+const TABS = [["loot", "Loot / Distribute"], ["history", "History"], ["options", "Options"]];
+function render() {
+  $("tabs").innerHTML = TABS.map(([k, l]) => `<div class="tab ${state.tab === k ? "on" : ""}" onclick="state.tab='${k}';render()">${l}</div>`).join("");
+  if (state.tab === "history") renderHistory(); else if (state.tab === "options") renderOptions();
+  renderLive(); renderSide(); renderChats();
+}
+// everything that changes while an item is up
+function renderLive() {
+  if (state.tab === "loot") renderLoot();
+  $("mlPopup").innerHTML = popupHTML(ML);
+  renderRaider();
+}
+function responseTable(d, clickable) {
+  const rows = responseRows(d);
+  let h = `<table style="margin-top:6px"><tr><th>Name</th><th>Response</th><th>Rank</th><th class="r">Recent</th><th class="r">Roll</th><th>Wears</th></tr>`;
+  h += rows.map(r => `<tr class="${clickable ? "click" : ""}" ${clickable ? `onclick="confirmAward('${r.name}')"` : ""} title="${esc(r.recent.map(x => x.item + " (" + ago(x.t) + ")").join("\n") || "Nothing recent")}">
+    <td>${cname(r.name)}</td><td>${r.response === PASS ? '<span class="muted">Pass</span>' : esc(label(r.response))}</td><td class="muted">${esc(r.rank)}</td>
+    <td class="r">${r.nRecent || '<span class="muted">0</span>'}</td><td class="r">${r.roll || ""}</td><td class="muted wear">${esc(r.equipped)}</td></tr>`).join("");
+  h += `</table>`;
+  if (!rows.length) h += `<div class="muted" style="padding:8px 4px">Waiting for responses...</div>`;
+  return h;
+}
+function renderLoot() {
+  const d = state.dist;
+  const loot = state.items.map((it, i) => [it, i]).filter(([it]) => it.src === "loot"), bags = state.items.map((it, i) => [it, i]).filter(([it]) => it.src === "bag");
+  let left = `<div class="h">Loot window</div>` + (loot.length ? `<table>${loot.map(([it, i]) => `<tr class="click" onclick="startDistribution(${i})"><td>${icon(it.q)}${link(it.name, it.q)}</td></tr>`).join("")}</table>` : `<div class="muted">Empty</div>`);
+  left += `<div class="h">Your bags</div>` + (bags.length ? `<table>${bags.map(([it, i]) => `<tr class="click" onclick="startDistribution(${i})"><td>${icon(it.q)}${link(it.name, it.q)}</td><td class="r muted">${it.boe ? "BoE" : Math.floor(it.tradeMin / 60) + "h " + (it.tradeMin % 60) + "m"}</td></tr>`).join("")}</table>` : `<div class="muted">Nothing to hand out</div>`);
+  left += `<div class="note" style="margin-top:8px">Click an item to put it up.</div><button onclick="state.items=ITEMS.map(i=>({...i}));renderLoot()">Refill items</button>`;
+  let right;
+  if (!d) right = `<div class="hidden-msg">No item is up.<br>Click an item on the left to start.</div>`;
+  else {
+    const n = Object.values(d.responses).filter(r => r.response != null).length, left2 = secsLeft(d);
+    right = `<div class="row" style="justify-content:space-between"><div>${icon(d.item.q)}${link(d.item.name, d.item.q)} <span class="muted">${d.item.slot}${d.source === "bag" ? " · from bags" : ""}</span></div>
+      <div class="accent">${left2 === null ? "" : left2 > 0 ? left2 + "s left" : "time is up"}</div></div><div class="muted">${n} of ${ROSTER.length} answered</div>`;
+    right += responseTable(d, !d.awaitTrade);
+    right += `<div class="note">Sorted by response, then fewest items in the last ${db.RecentDays} days, then roll. Hover a name for their recent items. Click a name to award.</div>`;
+    right += d.awaitTrade
+      ? `<div class="trade"><b class="accent">Trade with ${cname(d.winner.name)}</b><br><span class="muted">${link(d.item.name, d.item.q)} is in the trade window. The award is logged when the trade completes.</span>
+         <div class="row" style="margin-top:6px"><button class="primary" onclick="tradeDone()">Trade complete</button><button onclick="tradeCancel()">They cancelled</button><button onclick="finishAward()">Award without trade</button></div></div>`
+      : `<div class="row"><button onclick="announceResponses()">Announce responses</button><button onclick="endDistribution(false)">Cancel</button></div>`;
+  }
+  $("page").innerHTML = `<div class="cols"><div class="box">${left}</div><div>${right}</div></div>`;
+}
+function confirmAward(name) {
+  const r = state.dist.responses[name];
+  modal(`<div class="ptitle" style="padding:0 0 6px">Award</div>Give ${link(state.dist.item.name, state.dist.item.q)} to ${cname(name)}${r.response < 5 ? " (" + esc(label(r.response)) + ")" : ""}?
+    <div class="row" style="margin-top:10px"><button class="primary" onclick="closeModal();award('${name}')">Award</button><button onclick="closeModal()">Cancel</button></div>`);
+}
+function modal(h) { $("modal").innerHTML = h; $("modalBg").style.display = "flex"; }
+function closeModal() { $("modalBg").style.display = "none"; }
+
+function historyTable(list) {
+  return `<table><tr><th>When</th><th>Player</th><th>Item</th><th>Response</th><th>By</th></tr>` +
+    list.map(e => `<tr class="click" oncontextmenu="event.preventDefault();delEntry('${e.uid}')"><td class="muted">${ago(e.t)}</td><td>${cname(e.name)}</td><td>${link(e.item, e.q)}</td><td>${esc(e.resp)}</td><td class="muted">${esc(e.by)}</td></tr>`).join("") + `</table>`;
+}
+function renderHistory() {
+  const q = state.search.toLowerCase();
+  const list = state.history.filter(h => !q || h.name.toLowerCase().includes(q) || h.item.toLowerCase().includes(q) || h.resp.toLowerCase().includes(q));
+  let h = `<div class="row"><button class="${state.histMode === "awards" ? "primary" : ""}" onclick="state.histMode='awards';renderHistory()">Awards</button>
+    <button class="${state.histMode === "players" ? "primary" : ""}" onclick="state.histMode='players';renderHistory()">Players</button>
+    <input type="text" id="hsearch" placeholder="Search player, item or response" value="${esc(state.search)}" style="width:210px">
+    <button onclick="addManual()">Add manually</button><button onclick="copyText()">Copy as text</button></div>`;
+  if (state.histMode === "awards") h += historyTable(list) + `<div class="note">Right-click a row to delete it (in game: trusted ranks only, removed for the whole guild).</div>`;
+  else {
+    const by = {};
+    state.history.forEach(e => (by[e.name] = by[e.name] || []).push(e));
+    const rows = Object.entries(by).filter(([n]) => !q || n.toLowerCase().includes(q))
+      .map(([n, es]) => ({ n, total: es.length, rec: recent(n).length, last: es.reduce((a, b) => a.t > b.t ? a : b) })).sort((a, b) => b.rec - a.rec || b.total - a.total);
+    h += `<table><tr><th>Player</th><th class="r">Recent</th><th class="r">Total</th><th>Last item</th><th>When</th></tr>` +
+      rows.map(r => `<tr class="click" onclick="state.histMode='awards';state.search='${r.n}';renderHistory()"><td>${cname(r.n)}</td><td class="r">${r.rec}</td><td class="r">${r.total}</td><td>${link(r.last.item, r.last.q)}</td><td class="muted">${ago(r.last.t)}</td></tr>`).join("") +
+      `</table><div class="note">Click a player to list everything they received.</div>`;
+  }
+  $("page").innerHTML = h;
+  const s = $("hsearch");
+  s.oninput = () => { state.search = s.value; renderHistory(); const n = $("hsearch"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
+}
+function delEntry(id) {
+  const e = state.history.find(x => x.uid === id);
+  modal(`<div class="ptitle" style="padding:0 0 6px">Delete entry</div>Remove ${cname(e.name)} - ${link(e.item, e.q)} from the history?
+    <div class="row" style="margin-top:10px"><button class="primary" onclick="state.history=state.history.filter(x=>x.uid!=='${id}');save();closeModal();render()">Delete</button><button onclick="closeModal()">Cancel</button></div>`);
+}
+function addManual() {
+  modal(`<div class="ptitle" style="padding:0 0 6px">Add manually</div>
+    <div class="row">Player <select id="mPlayer">${ROSTER.map(r => `<option>${r[0]}</option>`).join("")}</select></div>
+    <div class="row">Item <input type="text" id="mItem" style="width:220px" placeholder="Item name"></div>
+    <div class="row"><button class="primary" onclick="doAdd()">Add</button><button onclick="closeModal()">Cancel</button></div>`);
+}
+function doAdd() {
+  const item = $("mItem").value.trim(); if (!item) return;
+  state.history.unshift({ uid: uid(), t: Date.now(), name: $("mPlayer").value, item, q: 4, resp: "-", by: ML });
+  save(); closeModal(); render();
+}
+function copyText() {
+  const txt = "Date\tPlayer\tItem\tResponse\tBy\n" + state.history.map(e => [new Date(e.t).toISOString().slice(0, 10), e.name, e.item, e.resp, e.by].join("\t")).join("\n");
+  modal(`<div class="ptitle" style="padding:0 0 6px">Copy as text</div><textarea style="width:100%;height:200px;background:#101013;color:#ddd;border:1px solid #333">${esc(txt)}</textarea><div class="row"><button onclick="closeModal()">Close</button></div>`);
+}
+
+function renderOptions() {
+  const L = db.Loot;
+  const cb = (path, text, tip) => `<label title="${esc(tip || "")}"><input type="checkbox" ${get(path) ? "checked" : ""} onchange="set('${path}',this.checked)"> ${text}</label>`;
+  const num = (path, text, w) => `<label>${text} <input type="number" value="${get(path)}" style="width:${w || 54}px" onchange="set('${path}',Math.max(0,Math.floor(+this.value||0)))"></label>`;
+  let h = `<div class="h">Response buttons</div><table><tr><th>On</th><th>Button</th><th>Whisper keyword</th></tr>` +
+    L.Buttons.map((b, i) => `<tr><td><input type="checkbox" ${b[0] ? "checked" : ""} onchange="db.Loot.Buttons[${i}][0]=this.checked;save();renderLive()"></td>
+      <td><input type="text" value="${esc(b[1])}" onchange="db.Loot.Buttons[${i}][1]=this.value;save();renderLive()"></td><td><input type="text" value="${esc(b[2])}" onchange="db.Loot.Buttons[${i}][2]=this.value;save()"></td></tr>`).join("") + `</table>`;
+  h += `<div class="h">Loot</div><div class="opt">${num("Loot.Timer", "Time to respond (s, 0 = no limit)")}<label>Announcement <input type="text" value="${esc(L.Announcement)}" onchange="set('Loot.Announcement',this.value)"></label>
+    ${cb("Loot.RaidWarning", "Raid warning for the item call")}${cb("Loot.ShowPass", "List passes")}
+    ${cb("Loot.Resubmit", "Raiders may change their answer")}${cb("Loot.ResolveRolls", "No two players get the same roll")}
+    ${cb("Loot.RollAnnounce", "Show the roll in raid chat")}${cb("Loot.SuppressResponses", "Don't echo each response in chat")}
+    ${cb("Loot.Acknowledge", "Confirm my response in chat")}
+    <label>Responses echoed to <select onchange="set('LootChannel',this.value)"><option ${db.LootChannel === "RAID" ? "selected" : ""}>RAID</option><option ${db.LootChannel === "OFFICER" ? "selected" : ""}>OFFICER</option></select></label></div>`;
+  h += `<div class="h">Who sees responses and rolls</div><div class="opt">
+    ${cb("Loot.RaidVisibility.1", "Whole raid sees responses + rolls")}${cb("Loot.RaidVisibility.0", "Raid leader + assists see them")}
+    ${cb("Loot.RaidVisibility.2", "Guild ranks see them")}${num("Loot.VisRank", "Guild ranks: index 0 up to", 40)}</div>
+    <div class="note">Only the loot master's settings count. With the whole raid off, responses aren't echoed in raid chat (pick Officer above to post them there).
+    Ranks in this made-up guild: 0 Guild Master, 1 Officer, 2 Raider, 3 Trial. Watch the raid member's screen on the right change.</div>`;
+  h += `<div class="h">Loot history</div>${num("RecentDays", '"Recent" means the last (days)')}`;
+  h += `<div class="h">Handing out from bags</div><div class="opt">${cb("Bags.NoTrade", "Log the winner at once (I trade by hand)")}</div>`;
+  $("page").innerHTML = h;
+}
+function get(path) { return path.split(".").reduce((o, k) => o[k], db); }
+function set(path, val) { const ks = path.split("."), last = ks.pop(); ks.reduce((o, k) => o[k], db)[last] = val; save(); render(); }
+
+// ---------------------------------------------------------------- raid member's screen
+function renderRaider() {
+  const who = state.raider, m = member(who), d = state.dist;
+  $("rWinTitle").innerHTML = `DisconnectedLC <span class="muted" style="font-weight:normal;font-size:11px">Loot tab</span>`;
+  let pop = popupHTML(who);
+  if (d && !m[4]) {
+    const left = secsLeft(d);
+    pop = `<div class="popup"><div class="ptitle">No addon</div><div class="body"><div class="muted">${esc(who)} gets no pop-up, only the raid chat call. They can whisper ${ML} a keyword:</div>` +
+      db.Loot.Buttons.filter(b => b[0]).map(b => `<button ${left === 0 ? "disabled" : ""} onclick="noAddonWhisper('${esc(b[2])}')">/w ${ML} ${esc(b[2])}</button>`).join("") + `</div></div>`;
+  }
+  $("rPopup").innerHTML = pop;
+  let h;
+  if (!m[4]) h = `<div class="hidden-msg">${esc(who)} doesn't have DisconnectedLC installed.</div>`;
+  else if (!d) h = `<div class="hidden-msg">No item is up. Their own History tab shows the same loot history as everyone's.</div>`;
+  else if (!seesResponses(who)) h = `<div>${icon(d.item.q)}${link(d.item.name, d.item.q)}</div><div class="hidden-msg">Nothing to see here: the loot master's settings don't share responses or rolls with ${esc(who)}.<br>They answer with the pop-up and wait for the result in raid chat.</div>`;
+  else h = `<div>${icon(d.item.q)}${link(d.item.name, d.item.q)} <span class="muted">· read-only, only ${ML} can award</span></div>` + responseTable(d, false);
+  $("rPage").innerHTML = h;
+}
+function noAddonWhisper(word) { const who = state.raider; whisper(who, ML, esc(word)); if (state.dist) state.dist.answered[who] = respIndex(word); onWhisperKeyword(who, word); }
+function renderSide() {
+  $("viewAs").innerHTML = ROSTER.filter(r => r[0] !== ML).map(r => `<option value="${r[0]}" ${r[0] === state.raider ? "selected" : ""}>${r[0]}: ${r[1]}, ${RANKS[r[2]]}${r[3] === 1 ? ", raid assist" : ""}${r[4] ? "" : ", no addon"}</option>`).join("");
+  const who = state.raider, m = member(who);
+  $("viewNote").innerHTML = !m[4] ? "No addon: no pop-up, they can only whisper a keyword and read raid chat."
+    : seesResponses(who) ? '<span class="good">With the current settings they see responses and rolls.</span> You answer for them with their pop-up.'
+    : '<span class="bad">With the current settings they can\'t see responses or rolls.</span> You answer for them with their pop-up.';
+  $("roster").innerHTML = `<table><tr><th>Name</th><th>Guild rank</th><th>Raid</th><th>Addon</th><th>Sees rolls</th></tr>` +
+    ROSTER.map(r => `<tr><td>${cname(r[0])}</td><td class="muted">${r[2]} ${RANKS[r[2]]}</td><td class="muted">${r[3] === 2 ? "leader" : r[3] === 1 ? "assist" : ""}</td><td>${r[4] ? "yes" : '<span class="muted">no</span>'}</td><td>${seesResponses(r[0]) ? '<span class="good">yes</span>' : '<span class="muted">no</span>'}</td></tr>`).join("") + `</table>`;
+}
+function setRaider(n) { state.raider = n; renderSide(); renderGameUI(); applyR(); renderLive(); renderChats(); }
+
+$("viewAs").onchange = e => setRaider(e.target.value);
+$("btnRandom").onclick = () => setRaider(randomRaider(state.raider));
+$("btnReset").onclick = () => { if (state.dist) endDistribution(false); localStorage.removeItem("dlc-playground"); load(); render(); print(ML, "Everything reset to the addon's defaults."); };
+$("modalBg").onclick = e => { if (e.target === $("modalBg")) closeModal(); };
+
+
+// ---------------------------------------------------------------- the plain game UI around the addon
+const HP = {};   // fake health per player, so the raid frames aren't all full
+ROSTER.forEach(r => HP[r[0]] = 55 + Math.floor(Math.random() * 46));
+const MANA = { Warrior: null, Rogue: null };
+function unitFrame(x, name, klass, lvl, hp, mp, extra) {
+  const col = CLASS_COLORS[klass] || "#888";
+  return `<div class="uf" style="left:${x}px;top:14px">
+    <div class="port" style="background:${col}">${esc(name[0])}</div>
+    <div class="plate"><div class="nm">${esc(name)}</div><span class="lvl">${lvl}</span>
+      <div class="bar"><i style="width:${hp}%;background:#1fb31f"></i><span>${hp}%</span></div>
+      ${mp === null ? `<div class="bar"><i style="width:0;background:#b31f1f"></i><span>0</span></div>` : `<div class="bar"><i style="width:${mp}%;background:#1f4fd9"></i><span>${mp}%</span></div>`}
+    </div>${extra || ""}</div>`;
+}
+function renderGameUI() {
+  for (const scr of [$("scr1"), $("scr2")]) {
+    const who = scr.id === "scr1" ? ML : state.raider, klass = cls(who);
+    scr.querySelector(".uframes").innerHTML =
+      unitFrame(14, who, klass, 60, HP[who], MANA[klass] === null ? null : 70) +
+      `<div class="uf" style="left:256px;top:14px"><div class="port" style="background:#5a2a10;color:#ffb070">M</div>
+        <div class="plate"><div class="nm">Majordomo Executus</div><span class="lvl">??</span>
+        <div class="bar"><i style="width:0"></i><span>Dead</span></div><div class="bar"><i style="width:0"></i></div></div></div>`;
+    scr.querySelector(".raid").innerHTML = ROSTER.map(r =>
+      `<div class="rf ${r[0] === who ? "me" : ""}"><i style="width:${HP[r[0]]}%;background:${CLASS_COLORS[r[1]]}"></i><b>${esc(r[0])}</b></div>`).join("");
+    let hud = "";
+    for (let row = 0; row < 2; row++) {
+      hud += `<div class="ab" style="top:${row ? 576 : 614}px">`;
+      for (let i = 1; i <= 12; i++) hud += `<div>${row ? "" : `<span>${i === 10 ? 0 : i === 11 ? "-" : i === 12 ? "=" : i}</span>`}</div>`;
+      hud += `</div>`;
+    }
+    hud += `<div class="xp"></div><div class="micro">${"<div></div>".repeat(8)}</div><div class="bags">${"<div></div>".repeat(5)}</div>`;
+    scr.querySelector(".hud").innerHTML = hud;
+  }
+  $("rCap").innerHTML = `${esc(state.raider)}'s screen: ${esc(cls(state.raider))}, ${RANKS[member(state.raider)[2]]}${member(state.raider)[3] === 1 ? ", raid assist" : ""}${hasAddon(state.raider) ? "" : ", no addon"}`;
+}
+
+// ---------------------------------------------------------------- window open / closed (like typing /dlc)
+let mlOpen = true, rOpen = true;
+function toggleML(v) { mlOpen = v; $("mlWin").style.display = v ? "" : "none"; $("mlClosed").style.display = v ? "none" : ""; }
+function toggleR(v) { rOpen = v; applyR(); }
+function applyR() {
+  const show = rOpen && hasAddon(state.raider);
+  $("rWin").style.display = show ? "" : "none";
+  $("rClosed").style.display = !show && hasAddon(state.raider) ? "" : "none";
+}
+
+// ---------------------------------------------------------------- fit both screens to the browser window
+function fit() {
+  const W = window.innerWidth - 40;
+  const side = W >= 1400;                       // side by side when there is room, else one above the other
+  const w = side ? (W - 12) / 2 : W;
+  const k = Math.min(w / 1100, 1.15);
+  for (const [h, s] of [["hold1", "scr1"], ["hold2", "scr2"]]) {
+    $(s).style.transform = `scale(${k})`;
+    $(h).style.width = 1100 * k + "px"; $(h).style.height = 660 * k + "px";
+  }
+}
+window.addEventListener("resize", fit);
+$("btnRoster").onclick = e => {
+  const r = $("roster");
+  if (r.style.display === "block") { r.style.display = "none"; return; }
+  const b = e.target.getBoundingClientRect();
+  r.style.left = b.left + "px"; r.style.top = (b.bottom + 4 + window.scrollY) + "px"; r.style.display = "block";
+};
+
+load();
+render();
+renderGameUI();
+applyR();
+fit();
+print(ML, "Playground ready. Click an item on the Loot tab to put it up.");
+</script>
+</body>
+</html>
