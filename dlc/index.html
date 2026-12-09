@@ -456,16 +456,15 @@ function tradeCancel() { line("sys", "Trade cancelled.", "w:" + ML + ":" + state
 function popupHTML(who) {
   const d = state.dist;
   if (!d || !hasAddon(who)) return "";
-  const left = secsLeft(d), mine = d.answered[who], canChange = !mine || db.Loot.Resubmit;
+  // like the addon: the pop-up closes as soon as you pick an answer
+  if (d.answered[who]) return "";
+  const left = secsLeft(d);
   let h = `<div class="popup"><div class="ptitle">Loot from ${ML}</div><div class="body">
     <div>${icon(d.item.q)}${link(d.item.name, d.item.q)}</div>
     <div class="muted" style="margin:4px 0 2px">You received ${recent(who).length} item(s) in the last ${db.RecentDays} days</div>`;
   if (left !== null) h += `<div class="accent">${left > 0 ? left + "s to respond" : "Time is up"}</div>`;
-  if (mine) h += `<div class="good" style="margin-top:4px">You answered: ${esc(label(mine))}</div>`;
-  if (canChange) {
-    db.Loot.Buttons.forEach((b, i) => { if (b[0]) h += `<button onclick="answer('${who}',${i + 1})" ${left === 0 ? "disabled" : ""}>${esc(b[1])}</button>`; });
-    h += `<button onclick="answer('${who}',${PASS})" ${left === 0 ? "disabled" : ""}>Pass</button>`;
-  }
+  db.Loot.Buttons.forEach((b, i) => { if (b[0]) h += `<button onclick="answer('${who}',${i + 1})" ${left === 0 ? "disabled" : ""}>${esc(b[1])}</button>`; });
+  h += `<button onclick="answer('${who}',${PASS})" ${left === 0 ? "disabled" : ""}>Pass</button>`;
   return h + `</div></div>`;
 }
 
