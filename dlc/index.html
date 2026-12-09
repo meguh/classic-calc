@@ -77,9 +77,26 @@
   .micro { position: absolute; right: 16px; top: 584px; display: flex; gap: 2px; }
   .micro div { width: 20px; height: 26px; background: #3a1616; border: 1px solid #000; outline: 1px solid #6a3a2a; }
 
+  /* game loot window + backpack (plain, game-like) */
+  .lootwin { position: absolute; left: 14px; top: 252px; width: 232px; background: rgba(8,6,4,.92); border: 2px solid #8f8366; }
+  .lootwin .lt { color: var(--gold); padding: 3px 8px; border-bottom: 1px solid #4a4030; font-size: 12px; }
+  .lootwin .li { display: flex; align-items: center; gap: 6px; padding: 3px 6px; cursor: pointer; }
+  .lootwin .li:hover { background: rgba(255,255,255,.07); }
+  .lootwin .li .ib { width: 30px; height: 30px; border: 1px solid #000; outline: 1px solid #5a5a5a; flex: none; }
+  .lootwin .li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lootwin .empty { color: #888; padding: 6px 8px; }
+  .bagwin { position: absolute; left: 942px; top: 446px; width: 146px; background: rgba(8,6,4,.92); border: 2px solid #8f8366; }
+  .bagwin .lt { color: var(--gold); padding: 2px 6px; font-size: 11px; border-bottom: 1px solid #4a4030; }
+  .bagwin .grid { display: grid; grid-template-columns: repeat(4, 32px); gap: 3px; padding: 4px; }
+  .bagwin .slot { width: 32px; height: 32px; background: #141210; border: 1px solid #000; outline: 1px solid #3a3a3a; position: relative; cursor: pointer; }
+  .bagwin .slot .n { position: absolute; right: 1px; bottom: 0; font-size: 10px; color: #fff; text-shadow: 0 0 2px #000; }
+  .tip { position: absolute; z-index: 25; background: #0b0f1a; border: 1px solid #5a6a8a; padding: 5px 8px; font-size: 12px; pointer-events: none; max-width: 240px; display: none; }
+  .tip .g { color: #fff; } .tip .y { color: var(--gold); }
+  .q0 { color: #9d9d9d; } .q1 { color: #fff; } .q2 { color: #1eff00; }
+
   /* addon frames placed on the screen */
   .addon-main { position: absolute; left: 262px; top: 52px; width: 600px; }
-  .addon-pop { position: absolute; left: 870px; top: 214px; }
+  .addon-pop { position: absolute; left: 870px; top: 196px; }
   .addon-r { position: absolute; left: 262px; top: 84px; width: 480px; }
   .closedhint { position: absolute; left: 400px; top: 160px; color: #ddd; background: rgba(0,0,0,.6); padding: 6px 10px; border: 1px solid #444; }
 
@@ -152,7 +169,7 @@
       <div class="zone">Molten Core</div><div class="mm"><div class="road"></div><div class="dot"></div></div><div class="clock">21:47</div>
       <div class="raid" data-who="Meguh"></div>
       <div class="chatbox"><div class="chattabs"><div>General</div><div class="off">Combat Log</div><div class="off">Loot</div></div><div class="chat" id="chat"></div></div>
-      <div class="chatinput">Press Enter to chat</div>
+      <div class="chatinput" id="mlInput">Press Enter to chat</div>
       <div class="hud"></div>
       <div class="panel addon-main" id="mlWin">
         <div class="ptitle">DisconnectedLC</div><span class="x" onclick="toggleML(false)">✕</span>
@@ -161,7 +178,10 @@
         <div class="page" id="page"></div>
       </div>
       <div class="closedhint" id="mlClosed" style="display:none">DisconnectedLC is closed. <button onclick="toggleML(true)">/dlc</button></div>
+      <div class="lootwin" id="lootWin"></div>
+      <div class="bagwin" id="bagWin"></div>
       <div class="addon-pop" id="mlPopup"></div>
+      <div class="tip" id="tip"></div>
     </div></div>
   </div>
 
@@ -222,7 +242,7 @@ function defaults() {
     Loot: {
       Announcement: "Whisper me for loot", RaidWarning: false, ShowPass: true, Resubmit: true,
       ResolveRolls: true, RollAnnounce: false, SuppressResponses: false, Acknowledge: true,
-      RaidVisibility: [true, false, false], VisRank: 1, HideKeyphrases: false, Timer: 30,
+      RaidVisibility: [true, false, false], VisRank: 1, HideKeyphrases: false, AltClick: true, Timer: 30,
       Buttons: [[true, "Main Spec", "need"], [true, "Off Spec", "greed"], [true, "Disenchant", "disenchant"], [false, "Minor Upgrade", "minor"]],
     },
     Bags: { NoTrade: false },
@@ -245,6 +265,8 @@ function load() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem("dlc-playground")); } catch (e) {}
   db = saved && saved.db ? saved.db : defaults();
+  // settings saved by an older version of this page: add anything new with its default
+  (function fill(dst, src) { for (const k in src) { if (dst[k] === undefined) dst[k] = src[k]; else if (src[k] && typeof src[k] === "object" && !Array.isArray(src[k])) fill(dst[k], src[k]); } })(db, defaults());
   state = { tab: "loot", raider: randomRaider(), history: saved && saved.history ? saved.history : seedHistory(),
     dist: null, call: null, histMode: "awards", search: "", items: ITEMS.map(i => ({ ...i })), lines: [] };
 }
@@ -457,6 +479,7 @@ function render() {
 // everything that changes while an item is up
 function renderLive() {
   if (state.tab === "loot") renderLoot();
+  if ($("lootWin")) renderBags();
   $("mlPopup").innerHTML = popupHTML(ML);
   renderRaider();
 }
@@ -475,7 +498,7 @@ function renderLoot() {
   const loot = state.items.map((it, i) => [it, i]).filter(([it]) => it.src === "loot"), bags = state.items.map((it, i) => [it, i]).filter(([it]) => it.src === "bag");
   let left = `<div class="h">Loot window</div>` + (loot.length ? `<table>${loot.map(([it, i]) => `<tr class="click" onclick="startDistribution(${i})"><td>${icon(it.q)}${link(it.name, it.q)}</td></tr>`).join("")}</table>` : `<div class="muted">Empty</div>`);
   left += `<div class="h">Your bags</div>` + (bags.length ? `<table>${bags.map(([it, i]) => `<tr class="click" onclick="startDistribution(${i})"><td>${icon(it.q)}${link(it.name, it.q)}</td><td class="r muted">${it.boe ? "BoE" : Math.floor(it.tradeMin / 60) + "h " + (it.tradeMin % 60) + "m"}</td></tr>`).join("")}</table>` : `<div class="muted">Nothing to hand out</div>`);
-  left += `<div class="note" style="margin-top:8px">Click an item to put it up.</div><button onclick="state.items=ITEMS.map(i=>({...i}));renderLoot()">Refill items</button>`;
+  left += `<div class="note" style="margin-top:8px">Click an item to put it up, or Alt+click it in the game's loot window or your bags.</div><button onclick="state.items=ITEMS.map(i=>({...i}));renderLoot()">Refill items</button>`;
   let right;
   if (!d) right = `<div class="hidden-msg">No item is up.<br>Click an item on the left to start.</div>`;
   else {
@@ -556,7 +579,7 @@ function renderOptions() {
     ${cb("Loot.RaidWarning", "Raid warning for the item call")}${cb("Loot.ShowPass", "List passes")}
     ${cb("Loot.Resubmit", "Raiders may change their answer")}${cb("Loot.ResolveRolls", "No two players get the same roll")}
     ${cb("Loot.RollAnnounce", "Show the roll in raid chat")}${cb("Loot.SuppressResponses", "Don't echo each response in chat")}
-    ${cb("Loot.Acknowledge", "Confirm my response in chat")}
+    ${cb("Loot.Acknowledge", "Confirm my response in chat")}${cb("Loot.AltClick", "Alt+click an item in the loot window or bags to put it up")}
     <label>Responses echoed to <select onchange="set('LootChannel',this.value)"><option ${db.LootChannel === "RAID" ? "selected" : ""}>RAID</option><option ${db.LootChannel === "OFFICER" ? "selected" : ""}>OFFICER</option></select></label></div>`;
   h += `<div class="h">Who sees responses and rolls</div><div class="opt">
     ${cb("Loot.RaidVisibility.1", "Whole raid sees responses + rolls")}${cb("Loot.RaidVisibility.0", "Raid leader + assists see them")}
@@ -641,6 +664,76 @@ function renderGameUI() {
   $("rCap").innerHTML = `${esc(state.raider)}'s screen: ${esc(cls(state.raider))}, ${RANKS[member(state.raider)[2]]}${member(state.raider)[3] === 1 ? ", raid assist" : ""}${hasAddon(state.raider) ? "" : ", no addon"}`;
 }
 
+// ---------------------------------------------------------------- game loot window + backpack on Meguh's screen
+const JUNK = [
+  { name: "Hearthstone", q: 1, bound: true },
+  { name: "Major Healing Potion", q: 1, n: 5 },
+  { name: "Runecloth", q: 1, n: 20 },
+  { name: "Lava Core", q: 2, n: 2 },
+  { name: "Charred Bone", q: 0, n: 3 },
+];
+const BAG_COLOR = { 0: "#3a3a3a", 1: "#5a5a5a", 2: "#1f5a1f", 3: "#0a3f7a", 4: "#5a1f86" };
+let bagSlots = [];   // what sits in each of the 16 backpack slots
+function layoutBag() {
+  const bagItems = state.items.filter(i => i.src === "bag");
+  bagSlots = new Array(16).fill(null);
+  // a fixed, game-like spread: junk first, then the loot you picked up
+  JUNK.forEach((j, i) => bagSlots[i] = { junk: j });
+  bagItems.forEach((it, i) => bagSlots[6 + i] = { item: it });
+}
+function renderBags() {
+  const loot = state.items.filter(i => i.src === "loot");
+  $("lootWin").innerHTML = `<div class="lt">Majordomo Executus</div>` + (loot.length
+    ? loot.map(it => `<div class="li" data-i="${state.items.indexOf(it)}">${`<div class="ib" style="background:${BAG_COLOR[it.q]}"></div>`}<span class="q${it.q}">${esc(it.name)}</span></div>`).join("")
+    : `<div class="empty">No items left</div>`);
+  layoutBag();
+  $("bagWin").innerHTML = `<div class="lt">Backpack</div><div class="grid">` + bagSlots.map((s, k) => {
+    if (!s) return `<div class="slot"></div>`;
+    const it = s.item || s.junk;
+    return `<div class="slot" data-k="${k}" style="background:${BAG_COLOR[it.q]}">${it.n ? `<span class="n">${it.n}</span>` : ""}</div>`;
+  }).join("") + `</div>`;
+}
+function tipFor(it) {
+  let h = `<div class="q${it.q}">${esc(it.name)}</div>`;
+  if (it.slot) h += `<div class="g">${esc(it.slot)}</div>`;
+  if (it.src === "bag") h += it.boe ? `<div class="g">Binds when equipped</div>` : `<div class="g">Soulbound</div><div class="y">You may trade this item with players that were also eligible to loot this item for the next ${Math.floor(it.tradeMin / 60)} hr ${it.tradeMin % 60} min.</div>`;
+  else if (it.bound) h += `<div class="g">Soulbound</div>`;
+  h += `<div class="muted" style="margin-top:4px">Alt+click: put it up with DisconnectedLC<br>Shift+click: link it in chat</div>`;
+  return h;
+}
+function itemClick(it, e) {
+  if (e.altKey && !e.shiftKey && !e.ctrlKey) {
+    if (!db.Loot.AltClick) return;
+    if (!it.src) { print(ML, `<span class="bad">${link(it.name, it.q)} ${it.bound ? "is soulbound and can't be traded any more." : "isn't something to hand out."}</span>`); return; }
+    startDistribution(state.items.indexOf(it));
+  } else if (e.shiftKey) {
+    $("mlInput").innerHTML = `<span style="color:#ff7f00">Raid:</span> ${link(it.name, it.q)}`;
+  } else if (it.src === "loot") {
+    print(ML, `Alt+click ${link(it.name, it.q)} to put it up (a plain click would loot it yourself).`);
+  }
+}
+function hookBags() {
+  const scr = $("scr1"), tip = $("tip");
+  const find = el => {
+    const li = el.closest(".li"), sl = el.closest(".slot[data-k]");
+    if (li) return state.items[+li.dataset.i];
+    if (sl) { const s = bagSlots[+sl.dataset.k]; return s && (s.item || s.junk); }
+    return null;
+  };
+  scr.addEventListener("click", e => { const it = find(e.target); if (it) itemClick(it, e); });
+  scr.addEventListener("mousemove", e => {
+    const it = find(e.target);
+    if (!it) { tip.style.display = "none"; return; }
+    const k = scr.getBoundingClientRect().width / 1100, r = scr.getBoundingClientRect();
+    tip.innerHTML = tipFor(it); tip.style.display = "block";
+    let x = (e.clientX - r.left) / k + 14, y = (e.clientY - r.top) / k + 14;
+    if (x > 840) x -= 270;
+    if (y > 520) y -= 130;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  });
+  scr.addEventListener("mouseleave", () => tip.style.display = "none");
+}
+
 // ---------------------------------------------------------------- window open / closed (like typing /dlc)
 let mlOpen = true, rOpen = true;
 function toggleML(v) { mlOpen = v; $("mlWin").style.display = v ? "" : "none"; $("mlClosed").style.display = v ? "none" : ""; }
@@ -674,6 +767,8 @@ load();
 render();
 renderGameUI();
 applyR();
+hookBags();
+renderBags();
 fit();
 print(ML, "Playground ready. Click an item on the Loot tab to put it up.");
 </script>
