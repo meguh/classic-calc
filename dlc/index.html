@@ -250,12 +250,15 @@ function defaults() {
 }
 function seedHistory() {
   const now = Date.now(), h = [];
-  const add = (d, name, item, resp) => h.push({ uid: uid(), t: now - d * DAY, name, item, q: 4, resp, by: ML });
-  add(2, "Brakk", "Crown of Destruction", "Main Spec"); add(2, "Vexa", "Netherwind Crown", "Main Spec");
-  add(9, "Brakk", "Gauntlets of Might", "Main Spec"); add(9, "Sylla", "Circlet of Prophecy", "Main Spec");
-  add(16, "Nyx", "Quick Strike Ring", "Main Spec"); add(16, "Grimtusk", "Belt of Might", "Off Spec");
-  add(23, "Lunara", "Sapphiron Drape", "Main Spec"); add(41, "Korr", "Don Julio's Band", "Main Spec");
-  add(55, "Vexa", "Arcanist Robes", "Disenchant");
+  const add = (d, name, item, resp, zone, by) => h.push({ uid: uid(), t: now - d * DAY, name, item, q: 4, resp, zone, by: by || ML });
+  const MC = "Molten Core 40", ZG = "Zul'Gurub 20", ONY = "Onyxia's Lair 40";
+  add(2, "Brakk", "Crown of Destruction", "Main Spec", MC); add(2, "Vexa", "Netherwind Crown", "Main Spec", MC);
+  add(4, "Kel", "Zandalarian Hero Charm", "Main Spec", ZG, "Thrall"); add(4, "Moonfeather", "Jin'do's Bag of Whammies", "Off Spec", ZG, "Thrall");
+  add(9, "Brakk", "Gauntlets of Might", "Main Spec", MC); add(9, "Sylla", "Circlet of Prophecy", "Main Spec", MC);
+  add(11, "Nyx", "Seal of Jin", "Main Spec", ZG, "Thrall");
+  add(16, "Nyx", "Quick Strike Ring", "Main Spec", MC); add(16, "Grimtusk", "Belt of Might", "Off Spec", MC);
+  add(23, "Lunara", "Sapphiron Drape", "Main Spec", ONY); add(41, "Korr", "Don Julio's Band", "Main Spec", MC);
+  add(55, "Vexa", "Arcanist Robes", "Disenchant", MC);
   return h;
 }
 const uid = () => Math.random().toString(36).slice(2);
@@ -270,7 +273,7 @@ function load() {
   state = { tab: "loot", raider: randomRaider(), history: saved && saved.history ? saved.history : seedHistory(),
     dist: null, call: null, histMode: "awards", search: "", items: ITEMS.map(i => ({ ...i })), lines: [] };
 }
-function save() { localStorage.setItem("dlc-playground", JSON.stringify({ db, history: state.history })); }
+function save() { const old = JSON.parse(localStorage.getItem("dlc-playground") || "{}"); localStorage.setItem("dlc-playground", JSON.stringify({ db, history: state.history, synced: old.synced })); }
 function randomRaider(not) {
   const pool = ROSTER.filter(r => r[0] !== ML && r[0] !== not);
   return pool[Math.floor(Math.random() * pool.length)][0];
@@ -444,7 +447,7 @@ function award(name) {
 function finishAward() {
   const d = state.dist, w = d.winner;
   say(`${cname(w.name)} receives ${link(d.item.name, d.item.q)}` + (w.label ? ` (${esc(w.label)})` : ""), db.Channel);
-  state.history.unshift({ uid: uid(), t: Date.now(), name: w.name, item: d.item.name, q: d.item.q, resp: w.label || "-", by: ML });
+  state.history.unshift({ uid: uid(), t: Date.now(), name: w.name, item: d.item.name, q: d.item.q, resp: w.label || "-", zone: "Molten Core 40", by: ML });
   state.items.splice(state.items.indexOf(d.item), 1);
   save();
   endDistribution(true);
@@ -485,7 +488,7 @@ function renderLive() {
 function responseTable(d, clickable) {
   const rows = responseRows(d);
   let h = `<table style="margin-top:6px"><tr><th>Name</th><th>Response</th><th>Rank</th><th class="r">Recent</th><th class="r">Roll</th><th>Wears</th></tr>`;
-  h += rows.map(r => `<tr class="${clickable ? "click" : ""}" ${clickable ? `onclick="confirmAward('${r.name}')"` : ""} title="${esc(r.recent.map(x => x.item + " (" + ago(x.t) + ")").join("\n") || "Nothing recent")}">
+  h += rows.map(r => `<tr class="${clickable ? "click" : ""}" ${clickable ? `onclick="confirmAward('${r.name}')"` : ""} title="${esc(r.recent.map(x => x.item + " (" + ago(x.t) + (x.zone ? ", " + x.zone : "") + ")").join("\n") || "Nothing recent")}">
     <td>${cname(r.name)}</td><td>${r.response === PASS ? '<span class="muted">Pass</span>' : esc(label(r.response))}</td><td class="muted">${esc(r.rank)}</td>
     <td class="r">${r.nRecent || '<span class="muted">0</span>'}</td><td class="r">${r.roll || ""}</td><td class="muted wear">${esc(r.equipped)}</td></tr>`).join("");
   h += `</table>`;
@@ -522,16 +525,16 @@ function modal(h) { $("modal").innerHTML = h; $("modalBg").style.display = "flex
 function closeModal() { $("modalBg").style.display = "none"; }
 
 function historyTable(list) {
-  return `<table><tr><th>When</th><th>Player</th><th>Item</th><th>Response</th><th>By</th></tr>` +
-    list.map(e => `<tr class="click" oncontextmenu="event.preventDefault();delEntry('${e.uid}')"><td class="muted">${ago(e.t)}</td><td>${cname(e.name)}</td><td>${link(e.item, e.q)}</td><td>${esc(e.resp)}</td><td class="muted">${esc(e.by)}</td></tr>`).join("") + `</table>`;
+  return `<table><tr><th>When</th><th>Player</th><th>Item</th><th>Response</th><th>Where</th><th>By</th></tr>` +
+    list.map(e => `<tr class="click" oncontextmenu="event.preventDefault();delEntry('${e.uid}')"><td class="muted">${ago(e.t)}</td><td>${cname(e.name)}</td><td class="wear" style="max-width:170px">${link(e.item, e.q)}</td><td>${esc(e.resp)}</td><td class="muted">${esc(e.zone || "")}</td><td class="muted">${esc(e.by)}</td></tr>`).join("") + `</table>`;
 }
 function renderHistory() {
   const q = state.search.toLowerCase();
-  const list = state.history.filter(h => !q || h.name.toLowerCase().includes(q) || h.item.toLowerCase().includes(q) || h.resp.toLowerCase().includes(q));
+  const list = state.history.filter(h => !q || h.name.toLowerCase().includes(q) || h.item.toLowerCase().includes(q) || h.resp.toLowerCase().includes(q) || (h.zone || "").toLowerCase().includes(q));
   let h = `<div class="row"><button class="${state.histMode === "awards" ? "primary" : ""}" onclick="state.histMode='awards';renderHistory()">Awards</button>
     <button class="${state.histMode === "players" ? "primary" : ""}" onclick="state.histMode='players';renderHistory()">Players</button>
-    <input type="text" id="hsearch" placeholder="Search player, item or response" value="${esc(state.search)}" style="width:210px">
-    <button onclick="addManual()">Add manually</button><button onclick="copyText()">Copy as text</button></div>`;
+    <input type="text" id="hsearch" placeholder="Search player, item, raid" value="${esc(state.search)}" style="width:150px">
+    <button onclick="addManual()">Add manually</button><button onclick="syncNow(true)" title="Compare your loot history with guild members who are online and swap what's missing. Happens by itself when you log in.">Sync now</button><button onclick="copyText()">Copy as text</button></div>`;
   if (state.histMode === "awards") h += historyTable(list) + `<div class="note">Right-click a row to delete it (in game: trusted ranks only, removed for the whole guild).</div>`;
   else {
     const by = {};
@@ -563,7 +566,7 @@ function doAdd() {
   save(); closeModal(); render();
 }
 function copyText() {
-  const txt = "Date\tPlayer\tItem\tResponse\tBy\n" + state.history.map(e => [new Date(e.t).toISOString().slice(0, 10), e.name, e.item, e.resp, e.by].join("\t")).join("\n");
+  const txt = "Date\tPlayer\tItem\tResponse\tWhere\tBy\n" + state.history.map(e => [new Date(e.t).toISOString().slice(0, 10), e.name, e.item, e.resp, e.zone || "", e.by].join("\t")).join("\n");
   modal(`<div class="ptitle" style="padding:0 0 6px">Copy as text</div><textarea style="width:100%;height:200px;background:#101013;color:#ddd;border:1px solid #333">${esc(txt)}</textarea><div class="row"><button onclick="closeModal()">Close</button></div>`);
 }
 
@@ -733,6 +736,22 @@ function hookBags() {
   scr.addEventListener("mouseleave", () => tip.style.display = "none");
 }
 
+// ---------------------------------------------------------------- sync (made up: Zalaj ran an Onyxia raid Meguh wasn't in)
+function syncNow(manual) {
+  if (manual) print(ML, "Checking your loot history with guild members who are online...");
+  setTimeout(() => {
+    const saved = JSON.parse(localStorage.getItem("dlc-playground") || "{}");
+    if (saved.synced) { if (manual) print(ML, "Your loot history matches everyone online."); return; }
+    const now = Date.now();
+    [["Rhok", "Dragonslayer's Signet", "Main Spec", 1], ["Durg", "Eskhandar's Collar", "Off Spec", 1], ["Sylla", "Ring of Binding", "Main Spec", 1]]
+      .forEach(([name, item, resp, d]) => state.history.push({ uid: uid(), t: now - d * DAY - 3600000, name, item, q: 4, resp, zone: "Onyxia's Lair 40", by: "Zalaj" }));
+    state.history.sort((a, b) => b.t - a.t);
+    localStorage.setItem("dlc-playground", JSON.stringify({ db, history: state.history, synced: true }));
+    print(ML, "Loot history: 3 new entries from Zalaj.");
+    render();
+  }, manual ? 1500 : 4000);
+}
+
 // ---------------------------------------------------------------- window open / closed (like typing /dlc)
 let mlOpen = true, rOpen = true;
 function toggleML(v) { mlOpen = v; $("mlWin").style.display = v ? "" : "none"; $("mlClosed").style.display = v ? "none" : ""; }
@@ -769,6 +788,7 @@ applyR();
 hookBags();
 renderBags();
 fit();
+syncNow(false);   // like logging in
 print(ML, "Playground ready. Click an item on the Loot tab to put it up.");
 </script>
 </body>
