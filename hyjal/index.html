@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Hyjal Summit Boss Guides — WoW Forever</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Same Forever tokens as the duo guide, dungeon journal and T0.5 page. */
+    :root {
+      --bg: #011c2b; --bg-2: #07324a;
+      --card: rgba(4, 15, 26, 0.88);
+      --surface: rgba(255, 255, 255, 0.04); --surface-2: rgba(255, 255, 255, 0.07); --surface-3: rgba(255, 255, 255, 0.1);
+      --border: rgba(255, 255, 255, 0.08); --border-md: rgba(255, 255, 255, 0.15);
+      --accent: #0093b2; --accent-hi: #00afd7; --accent-tint: rgba(0, 147, 178, 0.14);
+      --nav-bg: rgba(10, 38, 44, 0.88); --veil: 1, 28, 43;
+      --gold: #ffd254; --camel: #c6af8d; --heading: #f3eee2;
+      --text: #ffffff; --text-soft: rgba(255, 255, 255, 0.8); --text-muted: rgba(255, 255, 255, 0.5);
+      --done: #6fcf6f; --warn: #ffb347; --bad: #ff6b6b; --epic: #c79bff;
+      --tank: #6fa8ff; --heal: #6fcf6f; --dps: #ff8f6b;
+      --radius-lg: 6px; --radius: 4px;
+      --font-heading: 'Friz Quadrata TT', 'Friz Quadrata', 'Marcellus', Georgia, serif;
+      --font-body: 'Open Sans', Arial, Helvetica, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg); scroll-behavior: smooth; scroll-padding-top: 60px; }
+    body {
+      font-family: var(--font-body); font-size: 14px; line-height: 1.5; color: var(--text);
+      background: linear-gradient(180deg, var(--bg-2) 0%, var(--bg) 55%); background-attachment: fixed;
+      min-height: 100vh; padding: 14px 16px 40px; -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .7;
+      background: linear-gradient(180deg, rgba(var(--veil), .2) 0%, rgba(var(--veil), .94) 70%), url('../bg/forever-light.jpg') center top / cover no-repeat;
+    }
+    body > * { position: relative; z-index: 1; }
+    a { color: var(--accent-hi); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    header {
+      max-width: 1100px; margin: 0 auto 12px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      padding: 8px 12px; background: var(--nav-bg); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0,0,0,.35); backdrop-filter: blur(10px);
+      position: sticky; top: 8px; z-index: 5;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+    .brand-mark {
+      width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+      background: radial-gradient(circle at 35% 30%, #8fd3ff, #12355a 70%); border: 2px solid var(--camel);
+    }
+    .brand h1 { font-family: var(--font-heading); font-weight: 400; font-size: 1.2rem; color: var(--heading); }
+    .brand h1 span { color: var(--camel); font-size: .9rem; }
+    .jump { display: flex; gap: 4px; flex-wrap: wrap; }
+    .jump a { padding: 3px 9px; border-radius: 12px; background: var(--surface-2); color: var(--text-soft); font-size: .78rem; }
+    .jump a:hover { background: var(--accent-tint); color: var(--heading); text-decoration: none; }
+    .jump a.locked { color: var(--epic); }
+
+    main { max-width: 1100px; margin: 0 auto; display: grid; gap: 14px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: 0 8px 24px rgba(0,0,0,.3); padding: 16px 18px; }
+    h2 { font-family: var(--font-heading); font-weight: 400; color: var(--heading); font-size: 1.8rem; line-height: 1.15; }
+    h3 { font-family: var(--font-heading); font-weight: 400; color: var(--camel); font-size: 1.1rem; margin: 14px 0 6px; }
+    p { color: var(--text-soft); }
+    p + p { margin-top: 8px; }
+    b, strong { color: var(--heading); }
+    ul { padding-left: 18px; color: var(--text-soft); }
+    li + li { margin-top: 3px; }
+
+    .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 12px; }
+    .fact { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; }
+    .fact .k { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
+    .fact .v { color: var(--heading); margin-top: 2px; }
+    .fact .v small { color: var(--text-soft); display: block; font-size: .8rem; }
+
+    .boss-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .num { font-family: var(--font-heading); color: var(--gold); font-size: 1.1rem; }
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 2px; }
+    .tag { font-size: .72rem; padding: 2px 8px; border-radius: 10px; background: var(--surface-2); color: var(--text-soft); border: 1px solid var(--border); }
+    .tag.ok { color: var(--done); border-color: rgba(111,207,111,.35); }
+    .tag.warn { color: var(--warn); border-color: rgba(255,179,71,.35); }
+    .tag.lock { color: var(--epic); border-color: rgba(199,155,255,.35); }
+
+    .tldr { margin-top: 10px; background: var(--accent-tint); border-left: 3px solid var(--accent-hi); padding: 10px 12px; border-radius: var(--radius); }
+    .tldr ol { padding-left: 18px; color: var(--text); }
+    .tldr .t { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--accent-hi); margin-bottom: 4px; }
+
+    .grid2 { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px; margin-top: 12px; align-items: start; }
+    @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+
+    figure { background: rgba(0,0,0,.25); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; }
+    figure + figure { margin-top: 10px; }
+    figure svg { width: 100%; height: auto; display: block; }
+    figcaption { font-size: .78rem; color: var(--text-muted); margin-top: 6px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+    th { text-align: left; font-weight: 600; color: var(--text-muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; padding: 4px 6px; border-bottom: 1px solid var(--border-md); }
+    td { padding: 6px; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--text-soft); }
+    td:first-child { color: var(--heading); font-weight: 600; white-space: nowrap; }
+    .sch { font-size: .7rem; padding: 1px 6px; border-radius: 8px; white-space: nowrap; }
+    .frost { background: rgba(120,190,255,.16); color: #9fd0ff; }
+    .nature { background: rgba(120,220,120,.16); color: #9be69b; }
+    .fire { background: rgba(255,120,60,.16); color: #ffab80; }
+    .arcane { background: rgba(200,140,255,.16); color: #d6b0ff; }
+    .shadow { background: rgba(160,110,220,.18); color: #c3a2ef; }
+    .phys { background: rgba(220,200,170,.14); color: #e6d5b8; }
+
+    .roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    @media (max-width: 760px) { .roles { grid-template-columns: 1fr; } }
+    .role { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; border-top: 3px solid; }
+    .role.tank { border-top-color: var(--tank); } .role.heal { border-top-color: var(--heal); } .role.dps { border-top-color: var(--dps); }
+    .role h4 { font-family: var(--font-heading); font-weight: 400; font-size: 1rem; margin-bottom: 4px; }
+    .role.tank h4 { color: var(--tank); } .role.heal h4 { color: var(--heal); } .role.dps h4 { color: var(--dps); }
+    .role ul { font-size: .85rem; }
+
+    .note { margin-top: 10px; font-size: .8rem; color: var(--text-muted); }
+    .note b { color: var(--warn); }
+    .loot { margin-top: 10px; font-size: .84rem; color: var(--text-soft); }
+    .loot .ep { color: var(--epic); }
+    .lockbox { border: 1px dashed rgba(199,155,255,.45); background: rgba(199,155,255,.06); border-radius: var(--radius); padding: 10px 12px; margin-top: 10px; }
+    .lockbox p { color: var(--text-soft); font-size: .85rem; }
+    footer { max-width: 1100px; margin: 16px auto 0; color: var(--text-muted); font-size: .78rem; }
+    footer a { color: var(--camel); }
+    footer li { margin-top: 2px; }
+    .sub { color: var(--text-muted); font-size: .9rem; }
+    .tag.bad { color: var(--bad); border-color: rgba(255,107,107,.4); }
+    .roles { margin-top: 14px; }
+  </style>
+</head>
+<body>
+
+<!-- Shared SVG pieces -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ffd254"/>
+    </marker>
+    <marker id="arrW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ffffff"/>
+    </marker>
+    <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ff6b6b"/>
+    </marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fd0ff"/>
+    </marker>
+    <radialGradient id="floor" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#173a52"/><stop offset="100%" stop-color="#0a1c2a"/>
+    </radialGradient>
+    <radialGradient id="ice" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#284f6e"/><stop offset="100%" stop-color="#0c2233"/>
+    </radialGradient>
+    <radialGradient id="cave" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#2a2a33"/><stop offset="100%" stop-color="#121218"/>
+    </radialGradient>
+    <radialGradient id="purple" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#2d2140"/><stop offset="100%" stop-color="#120c1c"/>
+    </radialGradient>
+    <pattern id="web" width="14" height="14" patternUnits="userSpaceOnUse">
+      <path d="M0 0 L14 14 M14 0 L0 14 M7 0 V14 M0 7 H14" stroke="rgba(255,255,255,.28)" stroke-width=".7"/>
+    </pattern>
+  </defs>
+</svg>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 15 V7 M8 7 C 4 7, 2 4, 3 1 M8 7 C 12 7, 14 4, 13 1 M8 10 C 5 10, 4 12, 5 14 M8 10 C 11 10, 12 12, 11 14" fill="none" stroke="#f3eee2" stroke-width="1.4"/></svg>
+    </div>
+    <h1>Hyjal Summit <span>· boss guides</span></h1>
+  </div>
+  <nav class="jump">
+    <a href="#overview">Overview</a>
+    <a href="#bandalar">Bandalar</a>
+    <a href="#ancient">Ancient</a>
+    <a href="#battalion">Battalion</a>
+    <a href="#sylvestris">Sylvestris</a>
+    <a href="#gloomlurker">Gloomlurker</a>
+    <a href="#gharalis">Gharalis</a>
+    <a href="#kathris">Kathris</a>
+    <a href="#anara">Anara</a>
+    <a href="#minderel">Minderel</a>
+    <a href="#tracker">Tracker</a>
+    <a class="locked" href="#council">Council</a>
+    <a class="locked" href="#nythus">Nythus</a>
+    <a class="locked" href="#wildking">Wild King</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ================================================================ OVERVIEW -->
+<section class="panel" id="overview">
+  <h2>Hyjal Summit</h2>
+  <p style="margin-top:6px">WoW Forever's 20-player level 60 raid at the top of Mount Hyjal, open since <b>9 December 2026</b>. It has 13 bosses and one difficulty, with <b>no attunement</b>. Blizzard puts it "harder than Molten Core, closer to Blackwing Lair". Every boss has been killed, so all 13 guides come from real kill logs. Damage numbers are from <b>after the 10 December hotfix</b>, which cut enemy melee by 25% and softened 8 bosses.</p>
+
+  <div class="facts">
+    <div class="fact"><div class="k">Size / lockout</div><div class="v">20 players · weekly<small>No attunement; world buffs drop at the door</small></div></div>
+    <div class="fact"><div class="k">Suggested group</div><div class="v">2 tanks (3–4 for some) · 5–6 healers · 12–13 DPS<small>Bring every dispel type and plenty of interrupts</small></div></div>
+    <div class="fact"><div class="k">Entrance</div><div class="v">~89, 32 Mount Hyjal<small>East of the Summit of Eternity flight master, by Nordrassil (some say ~85, 33)</small></div></div>
+    <div class="fact"><div class="k">Getting there</div><div class="v">Everlook → Darkwhisper Gorge<small>Walk south from Winterspring, then take the Summit of Eternity flight point (68.6, 44.1)</small></div></div>
+    <div class="fact"><div class="k">Tier 1 tokens</div><div class="v">Shoulders: Kathris · Boots: Tracker · Chest: Wild King<small>Helm comes from Onyxia; gloves and legs not seen yet</small></div></div>
+    <div class="fact"><div class="k">First full clear</div><div class="v">Vexillum (EU), 03:23 UTC 10 Dec<small>About 4½ hours after the doors opened</small></div></div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <h3>How the raid is laid out</h3>
+      <ul>
+        <li><b>Bandalar</b> guards the way in, so he's always first.</li>
+        <li>After him, three wings open, and you can do them in any order: <b>The Undergrove</b> (Gloomlurker, Gharalis, Kathris), the <b>Verdant Labyrinth</b> (Ancient of Decay, Time-Lost Battalion, Sylvestris) and the <b>Southern Peaks</b> (Anara, Minderel, Tracker).</li>
+        <li>Clearing all three wings opens the <b>Rootspire</b> for the last three: <b>Council of Thorns → Nythus → The Wild King</b>.</li>
+        <li>After Bandalar, talk to Jereman the Wild God for the raid quest <i>The Gods of the Summit</i>.</li>
+        <li>Wing grouping comes from the guides and kill videos; Blizzard hasn't published a map.</li>
+      </ul>
+      <h3>Hardest first?</h3>
+      <ul>
+        <li>Wipe rates from the logs: <b>Anara 94%</b>, Council 91%, Wild King 90%, Kathris 87%, Tracker 84%, Minderel 83%, Ancient 82%. Easiest: Sylvestris 53% and Bandalar 63%.</li>
+        <li>Most raids spend their first night on Bandalar, Gloomlurker, Ancient and Gharalis.</li>
+      </ul>
+      <h3>Bring</h3>
+      <ul>
+        <li><b>Nature</b> protection, the raid's main damage type: Bandalar, Ancient, Gloomlurker, Gharalis, Council, Nythus and Wild King.</li>
+        <li><b>Shadow</b> for Kathris; <b>Arcane and Shadow</b> for Anara; <b>Frost</b> for Tracker; <b>Fire</b> for Time-Lost Battalion.</li>
+        <li>The new natural flasks (+30 Stamina and +2% hit, crit, haste or less dodge/parry inside Hyjal, 2 hours) or Titans, Supreme Power or Distilled Wisdom.</li>
+        <li>Goblin Sapper Charges and Dense Dynamite for the Wild King's webs.</li>
+      </ul>
+    </div>
+    <figure>
+      <svg viewBox="0 0 460 380" role="img" aria-label="Hyjal Summit layout: Bandalar, three wings, Rootspire">
+        <rect width="460" height="380" fill="#0b1a26"/>
+        <!-- center -->
+        <circle cx="230" cy="200" r="52" fill="rgba(198,175,141,.08)" stroke="#c6af8d"/>
+        <text x="230" y="186" fill="#e8dcc6" font-size="12" text-anchor="middle" font-weight="600">The Rootspire</text>
+        <circle cx="230" cy="212" r="15" fill="#2a3b2a" stroke="#ffd254"/><text x="230" y="216" fill="#fff" font-size="11" text-anchor="middle">1</text>
+        <text x="230" y="244" fill="#ffd254" font-size="10.5" text-anchor="middle">Bandalar</text>
+        <!-- entrance west -->
+        <rect x="18" y="190" width="18" height="18" rx="3" fill="#9be69b"/><text x="18" y="182" fill="#9be69b" font-size="11">door</text>
+        <path d="M36 199 H 176" stroke="#9be69b" stroke-width="2" stroke-dasharray="4 4"/>
+        <!-- wings -->
+        <g font-size="10.5" text-anchor="middle">
+          <rect x="150" y="18" width="160" height="88" rx="8" fill="rgba(110,60,170,.12)" stroke="#c3a2ef"/>
+          <text x="230" y="36" fill="#c3a2ef" font-weight="600" font-size="11.5">North · The Undergrove</text>
+          <text x="230" y="56" fill="#fff">Old Gloomlurker</text><text x="230" y="74" fill="#fff">Gharalis the Abyssal</text><text x="230" y="92" fill="#fff">Kathris the Haunted</text>
+          <rect x="320" y="150" width="132" height="100" rx="8" fill="rgba(110,200,110,.1)" stroke="#9be69b"/>
+          <text x="386" y="168" fill="#9be69b" font-weight="600" font-size="11">East · Verdant</text>
+          <text x="386" y="181" fill="#9be69b" font-weight="600" font-size="11">Labyrinth</text>
+          <text x="386" y="200" fill="#fff">Ancient of Decay</text><text x="386" y="218" fill="#fff">Time-Lost Battalion</text><text x="386" y="236" fill="#fff">Sylvestris Dusksong</text>
+          <rect x="150" y="282" width="160" height="88" rx="8" fill="rgba(120,190,255,.1)" stroke="#9fd0ff"/>
+          <text x="230" y="300" fill="#9fd0ff" font-weight="600" font-size="11.5">South · Southern Peaks</text>
+          <text x="230" y="320" fill="#fff">Anara Chillwind</text><text x="230" y="338" fill="#fff">Elder Minderel</text><text x="230" y="356" fill="#fff">Tracker Stillwind</text>
+        </g>
+        <path d="M230 148 V 106" stroke="#c3a2ef" stroke-width="2"/>
+        <path d="M282 200 H 320" stroke="#9be69b" stroke-width="2"/>
+        <path d="M230 252 V 282" stroke="#9fd0ff" stroke-width="2"/>
+        <!-- final -->
+        <rect x="14" y="250" width="126" height="76" rx="8" fill="rgba(255,210,84,.07)" stroke="#ffd254" stroke-dasharray="5 4"/>
+        <text x="77" y="268" fill="#ffd254" font-size="11" text-anchor="middle" font-weight="600">After all 3 wings</text>
+        <text x="77" y="286" fill="#fff" font-size="10" text-anchor="middle">Council of Thorns</text>
+        <text x="77" y="302" fill="#fff" font-size="10" text-anchor="middle">Nythus the Dreambound</text>
+        <text x="77" y="318" fill="#fff" font-size="10" text-anchor="middle">The Wild King</text>
+        <path d="M190 228 L 140 262" stroke="#ffd254" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <text x="380" y="40" fill="rgba(255,255,255,.45)" font-size="9.5" text-anchor="middle">wings in any order</text>
+      </svg>
+      <figcaption>The idea, not a real map: Bandalar first, three wings in any order, then the last three deeper in the Rootspire.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================================================================ 1 BANDALAR -->
+<section class="panel" id="bandalar">
+  <div class="boss-head"><span class="num">1</span><h2>Bandalar</h2><span class="sub">Summit Guardian · The Rootspire</span></div>
+  <div class="tags"><span class="tag ok">From kill logs</span><span class="tag">~1.9M HP</span><span class="tag">2 tanks</span><span class="tag">No enrage</span><span class="tag">Wipe rate 63%</span></div>
+  <div class="tldr"><div class="t">The fight in three lines</div><ol>
+    <li>Face him <b>away from the raid</b>: Wild Slash is a 15-yard cone for ~5,300 Nature.</li>
+    <li>About once a minute he wakes <b>~7 Treants</b>. The off-tank drags them <b>onto the boss</b> so melee cleave them down.</li>
+    <li><b>Heaven's Wrath</b> marks three players: <b>run 10+ yards from everyone</b> before it explodes. Dispel Entangling Roots, especially on marked players.</li>
+  </ol></div>
+  <div class="grid2">
+    <div>
+      <figure>
+        <svg viewBox="0 0 460 300" role="img" aria-label="Bandalar positioning">
+          <rect width="460" height="300" fill="#0f1a12"/>
+          <circle cx="230" cy="150" r="140" fill="rgba(198,175,141,.05)" stroke="rgba(198,175,141,.3)"/>
+          <!-- cone up -->
+          <path d="M230 150 L 170 40 L 290 40 Z" fill="rgba(110,220,110,.15)" stroke="#9be69b"/>
+          <text x="230" y="70" fill="#9be69b" font-size="10.5" text-anchor="middle">Wild Slash 15 yd</text>
+          <circle cx="230" cy="112" r="7" fill="#6fa8ff"/><text x="242" y="108" fill="#6fa8ff" font-size="10">tank</text>
+          <circle cx="230" cy="150" r="22" fill="#3c6b3c" stroke="#fff"/><text x="230" y="154" fill="#fff" font-size="10" text-anchor="middle" font-weight="700">BOSS</text>
+          <!-- treants dragged in -->
+          <g fill="#8a6a3a" stroke="#c6af8d"><rect x="192" y="160" width="12" height="16" rx="3"/><rect x="256" y="160" width="12" height="16" rx="3"/><rect x="205" y="180" width="12" height="16" rx="3"/><rect x="243" y="180" width="12" height="16" rx="3"/></g>
+          <circle cx="282" cy="150" r="7" fill="#6fa8ff" opacity=".8"/><text x="294" y="146" fill="#6fa8ff" font-size="10">off-tank:</text><text x="294" y="158" fill="#6fa8ff" font-size="10">Treants onto boss</text>
+          <path d="M380 110 C 340 120, 310 140, 290 150" stroke="#c6af8d" stroke-width="2" stroke-dasharray="4 3" fill="none" marker-end="url(#arr)"/>
+          <g fill="#8a6a3a" stroke="#c6af8d"><rect x="380" y="96" width="12" height="16" rx="3"/><rect x="396" y="110" width="12" height="16" rx="3"/></g>
+          <text x="400" y="88" fill="#c6af8d" font-size="9.5" text-anchor="middle">Force of Nature</text>
+          <!-- melee -->
+          <g fill="#ff8f6b"><circle cx="210" cy="206" r="6"/><circle cx="230" cy="212" r="6"/><circle cx="250" cy="206" r="6"/></g>
+          <!-- ranged spread -->
+          <g fill="#ff8f6b"><circle cx="150" cy="240" r="6"/><circle cx="310" cy="240" r="6"/></g>
+          <g fill="#6fcf6f"><circle cx="190" cy="262" r="6"/><circle cx="270" cy="262" r="6"/></g>
+          <!-- heaven's wrath -->
+          <circle cx="70" cy="200" r="34" fill="rgba(255,210,84,.12)" stroke="#ffd254" stroke-dasharray="4 3"/>
+          <circle cx="70" cy="200" r="7" fill="#ff8f6b" stroke="#ffd254" stroke-width="2.5"/>
+          <path d="M150 232 L 82 206" stroke="#ffd254" stroke-width="2" marker-end="url(#arr)"/>
+          <text x="70" y="250" fill="#ffd254" font-size="10" text-anchor="middle">Heaven's Wrath:</text>
+          <text x="70" y="262" fill="#ffd254" font-size="10" text-anchor="middle">run 10 yd clear</text>
+        </svg>
+        <figcaption>Boss faces away from the raid. Treants get dragged into the melee instead of chased. Anyone marked by Heaven's Wrath runs out to an empty spot.</figcaption>
+      </figure>
+    </div>
+    <div>
+      <table>
+        <tr><th>Ability</th><th>What it does</th></tr>
+        <tr><td>Thorns Aura</td><td><span class="sch nature">Nature</span> ~146 back to anyone who melees him, every swing. About half of all damage taken: melee need steady healing.</td></tr>
+        <tr><td>Wild Slash</td><td><span class="sch nature">Nature</span> 1 s cast, ~5,310 in a 15-yd frontal cone, about every 20 s.</td></tr>
+        <tr><td>Heaven's Wrath</td><td><span class="sch nature">Nature</span> 2 s cast, marks 3 players. ~5 s later each explodes for ~2,980 to themselves and everyone within 10 yd. Can't be dispelled.</td></tr>
+        <tr><td>Force of Nature</td><td>10 s channel: ~7 Treants (~28k HP each) about 20 s in, then about every minute. Treant hits are ~1/5 of all damage.</td></tr>
+        <tr><td>Entangling Roots</td><td><span class="sch nature">Magic</span> 3 s cast, roots for 9 s. Dispel it.</td></tr>
+        <tr><td>Guidance buffs</td><td>Four Council druids watch and buff the fight: Savage Guidance (−5% damage taken) and Lunar Guidance (+15% damage done).</td></tr>
+      </table>
+      <p class="note"><b>Prep:</b> Nature Resistance Totem or Aspect of the Wild. Typical kill ~3 min (fastest 2:27).</p>
+      <p class="loot">Notable loot: <span class="ep">Starbreaker Gauntlets</span> (ilvl 75), Dreampiercer, Eskhandar's Left Claw, Bandalar's Grasp, Moonwoven Leggings.</p>
+    </div>
+  </div>
+  <div class="roles">
+    <div class="role tank"><h4>Tanks</h4><ul><li>Main tank turns him away from everyone.</li><li>Off-tank grabs each Treant wave and brings it to the boss.</li></ul></div>
+    <div class="role heal"><h4>Healers</h4><ul><li>Steady healing on melee for Thorns.</li><li>Spike healing as Heaven's Wrath lands.</li><li>Dispel Roots on marked players first.</li></ul></div>
+    <div class="role dps"><h4>DPS</h4><ul><li>Melee cleave Treants on the boss.</li><li>Ranged carry boss damage.</li><li>Marked? Run out 10 yd.</li></ul></div>
+  </div>
+</section>
+
+<!-- ================================================================ ANCIENT -->
+<section class="panel" id="ancient">
+  <div class="boss-head"><span class="num">2</span><h2>Ancient of Decay</h2><span class="sub">Verdant Labyrinth (first)</span></div>
+  <div class="tags"><span class="tag ok">From kill logs</span><span class="tag">~2M HP (−20% hotfix)</span><span class="tag">2 tanks</span><span class="tag">Dispel fight</span><span class="tag">Wipe rate 82%</span></div>
+  <div class="tldr"><div class="t">The fight in three lines</div><ol>
+    <li><b>Mycosis</b> is a disease that spreads between players and is ~45% of all damage. Priests, Shamans and Paladins cure it in a <b>fixed order</b>; druids can't.</li>
+    <li>Every cured Mycosis leaves a <b>mushroom patch</b>, so walk to the <b>edge</b> before you're cured. When fungi start a Spore Explosion, step off.</li>
+    <li>Two tanks stand together and <b>swap after each Rotting Breath</b> (−25% healing received). Face the breath away.</li>
+  </ol></div>
+  <div class="grid2">
+    <div>
+      <figure>
+        <svg viewBox="0 0 460 290" role="img" aria-label="Ancient of Decay mushroom management">
+          <rect width="460" height="290" fill="#121a10"/>
+          <circle cx="230" cy="150" r="130" fill="rgba(110,160,80,.06)" stroke="rgba(150,200,110,.35)"/>
+          <!-- breath -->
+          <path d="M230 150 L 180 40 L 280 40 Z" fill="rgba(150,200,80,.15)" stroke="#9be69b"/>
+          <text x="230" y="60" fill="#9be69b" font-size="10" text-anchor="middle">Rotting Breath</text>
+          <g><circle cx="222" cy="110" r="7" fill="#6fa8ff"/><circle cx="238" cy="110" r="7" fill="#6fa8ff" opacity=".7"/></g>
+          <text x="252" y="100" fill="#6fa8ff" font-size="10">both tanks together:</text><text x="252" y="112" fill="#6fa8ff" font-size="10">swap each breath</text>
+          <circle cx="230" cy="150" r="24" fill="#4a5a2a" stroke="#fff"/><text x="230" y="154" fill="#fff" font-size="10" text-anchor="middle" font-weight="700">ANCIENT</text>
+          <g fill="#ff8f6b"><circle cx="210" cy="190" r="6"/><circle cx="250" cy="190" r="6"/></g>
+          <g fill="#6fcf6f"><circle cx="180" cy="230" r="6"/><circle cx="280" cy="230" r="6"/></g>
+          <g fill="#ff8f6b"><circle cx="230" cy="240" r="6"/><circle cx="150" cy="200" r="6"/></g>
+          <!-- mushrooms at edges -->
+          <g fill="#b38ad6"><circle cx="110" cy="90" r="5"/><circle cx="120" cy="82" r="4"/><circle cx="104" cy="80" r="3"/><circle cx="360" cy="210" r="5"/><circle cx="352" cy="202" r="4"/><circle cx="368" cy="198" r="3"/><circle cx="330" cy="70" r="5"/><circle cx="338" cy="62" r="3"/></g>
+          <!-- infected walks out -->
+          <circle cx="290" cy="200" r="7" fill="#ff8f6b" stroke="#b38ad6" stroke-width="2.5"/>
+          <path d="M296 206 L 348 236" stroke="#ffd254" stroke-width="2" marker-end="url(#arr)"/>
+          <text x="370" y="252" fill="#ffd254" font-size="10" text-anchor="middle">infected: walk to</text>
+          <text x="370" y="264" fill="#ffd254" font-size="10" text-anchor="middle">the edge, then cure</text>
+          <text x="110" y="120" fill="#d6b0ff" font-size="9.5" text-anchor="middle">patches stay at the edge</text>
+          <text x="20" y="284" fill="rgba(255,255,255,.6)" font-size="10">Late in the fight the floor fills up: move the whole raid together to clean ground.</text>
+        </svg>
+        <figcaption>Cures happen at the edge of the room, so the middle stays clean. Healers cure in a set order, by name.</figcaption>
+      </figure>
+    </div>
+    <div>
+      <table>
+        <tr><th>Ability</th><th>What it does</th></tr>
+        <tr><td>Mycosis</td><td><span class="sch nature">Disease</span> ~412 Nature per second for up to 5 min, spreading player to player. ~45% of all damage. Priests, Shamans, Paladins cure it.</td></tr>
+        <tr><td>Spore Explosion</td><td><span class="sch nature">Nature</span> 5 s cast from the fungi on the floor, ~3,600 at melee range. The second-biggest killer.</td></tr>
+        <tr><td>Rotting Breath</td><td>15-yd frontal, ~3,400, then −25% healing received for 30 s. Tank swap.</td></tr>
+        <tr><td>Putrid Strike</td><td><span class="sch phys">Physical</span> Heavy tank hit, ~3,000–7,000.</td></tr>
+        <tr><td>Spore-Scarred</td><td>+20% Nature damage taken. Healers watch those players first.</td></tr>
+      </table>
+      <p class="note"><b>Prep:</b> Greater Nature Protection Potions. Clear the trash pack on the left before pulling. Typical kill ~3¾ min.</p>
+      <p class="loot">Notable loot: Wyr'raendor, the Rotcleaver (2H axe), Seed of Unreason, Rootbound Girdle, Kaldorei Resistance Leggings.</p>
+    </div>
+  </div>
+  <div class="roles">
+    <div class="role tank"><h4>Tanks</h4><ul><li>Stand together; taunt after each breath.</li><li>Cooldowns for Putrid Strike spikes.</li></ul></div>
+    <div class="role heal"><h4>Healers</h4><ul><li>Fixed cure order by name.</li><li>If you're infected, cure yourself first.</li><li>Tanks with the breath debuff need extra healing.</li></ul></div>
+    <div class="role dps"><h4>DPS</h4><ul><li>Infected? Go to the edge.</li><li>Off the fungi when they cast.</li><li>Move as one group late.</li></ul></div>
+  </div>
+</section>
+
+<!-- ================================================================ TIME-LOST -->
+<section class="panel" id="battalion">
+  <div class="boss-head"><span class="num">3</span><h2>Time-Lost Battalion</h2><span class="sub">Verdant Labyrinth</span></div>
+  <div class="tags"><span class="tag ok">From kill logs</span><span class="tag">3 commanders, ~850k each</span><span class="tag">3–4 tanks</span><span class="tag">Wipe rate 75%</span></div>
+  <div class="tldr"><div class="t">The fight in three lines</div><ol>
+    <li>Three commanders take turns: <b>Vaelorian → Basaltus → Astraea</b>. Each is brought to <b>~40%</b>, the next joins, and the first leaves (immune) at 35%.</li>
+    <li>Then all three come back at low health, in the same order. <b>Have a tank waiting</b>, because a returning commander runs straight at the healers.</li>
+    <li>Spread for boulders and Chaotic Attack, <b>dispel Fel Kindling and Arcane Bloom</b>, and never stand in front of Basaltus.</li>
+  </ol></div>
+  <div class="grid2">
+    <div>
+      <figure>
+        <svg viewBox="0 0 460 210" role="img" aria-label="Time-Lost Battalion commander order">
+          <rect width="460" height="210" fill="#0b1a26"/>
+          <text x="12" y="20" fill="#e8dcc6" font-size="12" font-weight="600">Who's active (from a ~4½-minute kill)</text>
+          <g font-size="10" fill="#fff">
+            <text x="12" y="52">Vaelorian</text><text x="12" y="88">Basaltus</text><text x="12" y="124">Astraea</text>
+            <!-- V -->
+            <rect x="80" y="40" width="70" height="18" fill="#3e8a2e"/><text x="115" y="53" text-anchor="middle">to 40%</text>
+            <rect x="150" y="40" width="20" height="18" fill="#555"/><text x="186" y="53" fill="rgba(255,255,255,.5)" font-size="9">immune at 35%</text>
+            <rect x="290" y="40" width="40" height="18" fill="#b33"/><text x="310" y="53" text-anchor="middle">kill</text>
+            <!-- B -->
+            <rect x="150" y="76" width="70" height="18" fill="#7a6a4a"/><text x="185" y="89" text-anchor="middle">to 40%</text>
+            <rect x="330" y="76" width="50" height="18" fill="#b33"/><text x="355" y="89" text-anchor="middle">kill</text>
+            <!-- A -->
+            <rect x="220" y="112" width="70" height="18" fill="#6b3fa0"/><text x="255" y="125" text-anchor="middle">to 35%</text>
+            <rect x="380" y="112" width="40" height="18" fill="#b33"/><text x="400" y="125" text-anchor="middle">kill</text>
+          </g>
+          <g fill="rgba(255,255,255,.55)" font-size="9.5" text-anchor="middle"><text x="80" y="150">0:00</text><text x="150" y="150">1:00</text><text x="220" y="150">2:00</text><text x="290" y="150">3:00</text><text x="420" y="150">4:30</text></g>
+          <text x="20" y="176" fill="rgba(255,255,255,.75)" font-size="10">Tanks: one per active commander, one ready for the next at 40–45%,</text>
+          <text x="20" y="190" fill="rgba(255,255,255,.75)" font-size="10">one on the soldiers, and one waiting for each returning commander.</text>
+          <text x="20" y="204" fill="rgba(255,255,255,.5)" font-size="9.5">Which commander comes first may differ between groups.</text>
+        </svg>
+      </figure>
+    </div>
+    <div>
+      <table>
+        <tr><th>Ability</th><th>What it does</th></tr>
+        <tr><td>Boulder Toss</td><td><span class="sch phys">Basaltus</span> Boulders that knock back and can kill in one hit at the landing spot. Spread out.</td></tr>
+        <tr><td>Avalanche Wave</td><td><span class="sch phys">Basaltus</span> 4 s cast, ~625 to everyone and launches you. Top the raid during the cast.</td></tr>
+        <tr><td>Chaotic Attack</td><td><span class="sch fire">Vaelorian</span> Missiles at random players: ~1,406 to everyone within 10 yd.</td></tr>
+        <tr><td>Fel Kindling</td><td><span class="sch fire">Magic</span> 515 Fire per second for 20 s to the carrier and players nearby. Dispel it.</td></tr>
+        <tr><td>Chaos Brand / Fel Fire</td><td><span class="sch fire">Fire</span> Burns a player, then leaves fire patches (937 per second). Get out.</td></tr>
+        <tr><td>Metamorphosis</td><td>Vaelorian becomes a demon for 20 s. Tank cooldown.</td></tr>
+        <tr><td>Phasic Rend</td><td><span class="sch arcane">Arcane</span> Tank debuff. The single biggest damage source (~20%).</td></tr>
+        <tr><td>Arcane Bloom / Prismatic Aegis</td><td><span class="sch arcane">Astraea</span> Bloom burns a player for 937 per second (dispel). Aegis fires missiles at nearby players for ~2,300.</td></tr>
+      </table>
+      <p class="loot">Notable loot: Rumination (1H sword), Basaltus' Seal, Vaelorian's Clutches, Starcaller Cord, Pauldrons of Zin-Azshari.</p>
+    </div>
+  </div>
+  <div class="roles">
+    <div class="role tank"><h4>Tanks</h4><ul><li>Always one tank ready for the next commander.</li><li>Basaltus faces away (melee ~4,000).</li></ul></div>
+    <div class="role heal"><h4>Healers</h4><ul><li>Priests and Paladins: Fel Kindling and Arcane Bloom.</li><li>Druids and Shamans: Slow Poison from Dryads.</li></ul></div>
+    <div class="role dps"><h4>DPS</h4><ul><li>Stop at 40% and switch when called.</li><li>Save cooldowns for the returning trio.</li></ul></div>
+  </div>
+</section>
+
+<!-- ================================================================ SYLVESTRIS -->
+<section class="panel" id="sylvestris">
+  <div class="boss-head"><span class="num">4</span><h2>Sylvestris Dusksong</h2><span class="sub">&amp; Stormwraith · Verdant Labyrinth</span></div>
+  <div class="tags"><span class="tag ok">From kill logs</span><span class="tag">Shared ~2.8M HP</span><span class="tag">2 tanks</span><span class="tag">Wipe rate 53% (easiest)</span></div>
+  <div class="tldr"><div class="t">The fight in three lines</div><ol>
+    <li>An archer and her hippogryph <b>share one health bar</b>. When one gets <b>Elune's Grace</b> (−99% damage), switch to the other.</li>
+    <li><b>Spread out</b>: Ricochet bounces to up to 20 players and Storm Leap hits everyone within 10 yd. Walk out of Rain of Arrows.</li>
+    <li><b>Remove every Ruination curse</b> within 10 s, or it hits for ~9,000 Shadow. A cooldown on whoever gets Charged Shot.</li>
+  </ol></div>
+  <div class="grid2">
+    <div>
+      <figure>
+        <svg viewBox="0 0 460 150" role="img" aria-label="Sylvestris target swaps">
+          <rect width="460" height="150" fill="#0b1a26"/>
+          <text x="12" y="20" fill="#e8dcc6" font-size="12" font-weight="600">Who to hit (from a ~3¾-min kill)</text>
+          <rect x="20" y="36" width="130" height="24" fill="#3b7bb5"/><text x="85" y="52" fill="#fff" font-size="10.5" text-anchor="middle">Sylvestris</text>
+          <rect x="150" y="36" width="90" height="24" fill="#c6a23b"/><text x="195" y="52" fill="#0b1a26" font-size="10.5" text-anchor="middle" font-weight="700">Stormwraith</text>
+          <rect x="240" y="36" width="200" height="24" fill="#3b7bb5"/><text x="340" y="52" fill="#fff" font-size="10.5" text-anchor="middle">Sylvestris to the end</text>
+          <g fill="rgba(255,255,255,.55)" font-size="9.5" text-anchor="middle"><text x="20" y="76">0:00</text><text x="150" y="76">1:05</text><text x="240" y="76">1:50</text><text x="440" y="76">3:45</text></g>
+          <text x="20" y="100" fill="rgba(255,255,255,.75)" font-size="10">Each switch is because the other one has Elune's Grace (99% less damage).</text>
+          <text x="20" y="116" fill="rgba(255,255,255,.75)" font-size="10">Watch the buff, not the clock: it came twice per kill in the logs.</text>
+          <text x="20" y="136" fill="rgba(255,255,255,.55)" font-size="9.5">Both share one bar, so they always die together.</text>
+        </svg>
+      </figure>
+    </div>
+    <div>
+      <table>
+        <tr><th>Ability</th><th>What it does</th></tr>
+        <tr><td>Ricochet</td><td><span class="sch phys">Physical</span> 2 s cast, ~1,874 per bounce, up to 20 players. ~20% of damage.</td></tr>
+        <tr><td>Storm Leap</td><td><span class="sch nature">Nature</span> Stormwraith: ~2,343 within 10 yd and −30% speed for 10 s. ~23 per kill.</td></tr>
+        <tr><td>Ruination</td><td><span class="sch shadow">Curse</span> Nothing for 10 s, then ~9,000 Shadow. Mages and Druids decurse.</td></tr>
+        <tr><td>Charged Shot</td><td><span class="sch phys">Physical</span> 4 s cast, ~7,810 on her target.</td></tr>
+        <tr><td>Rain of Arrows</td><td><span class="sch phys">Physical</span> ~1,874 per second on a player's spot while you stand there.</td></tr>
+        <tr><td>Rupture / Lightning Aura</td><td>Stormwraith: a bleed on a melee player, and Nature pulses to anyone close.</td></tr>
+      </table>
+      <p class="loot">Notable loot: Eskhandar's Right Claw, Featherstorm Longbow, Stormwraith's Talon, Libram of the Wild Sky.</p>
+    </div>
+  </div>
+  <div class="roles">
+    <div class="role tank"><h4>Tanks</h4><ul><li>One on each.</li><li>Cooldown if Charged Shot is on you.</li></ul></div>
+    <div class="role heal"><h4>Healers</h4><ul><li>Decurse Ruination fast.</li><li>Heal the Charged Shot target right away.</li></ul></div>
+    <div class="role dps"><h4>DPS</h4><ul><li>Switch off whoever has Elune's Grace.</li><li>Spread and stay spread.</li></ul></div>
+  </div>
+</section>
+
+<!-- ================================================================ GLOOMLURKER -->
+<section class="panel" id="gloomlurker">
+  <div class="boss-head"><span class="num">5</span><h2>Old Gloomlurker</h2><span class="sub">The Undergrove (first)</span></div>
+  <div class="tags"><span class="tag ok">From kill logs</span><span class="tag">~1.4M HP</span><span class="tag">2 tanks</span><span class="tag">Wipe rate 69%</span></div>
+  <div class="tldr"><div class="t">The fight in three lines</div><ol>
+    <li>Fog hides everything past ~30 yards. <b>Mist-Forgotten Horrors</b> spawn at random spots and pulse Nature damage to the <b>whole raid</b> until they die: over half of all damage.</li>
+    <li>Kill each Horror <b>away from the boss</b>, because Renewing Fog heals it 10% per second when it's near him. Call out where it spawned (hunters can track it).</li>
+    <li>Mournful Blow knocks the tank back and wipes threat, so <b>the second tank taunts at once</b>. Heal through Gruesome Wail.</li>
+  </ol></div>
+  <div class="grid2">
+    <div>
+      <figure>
+        <svg viewBox="0 0 460 280" role="img" aria-label="Gloomlurker fog and horrors">
+          <rect width="460" height="280" fill="#101820"/>
+          <circle cx="170" cy="150" r="110" fill="rgba(200,220,230,.05)" stroke="rgba(200,220,230,.3)" stroke-dasharray="6 5"/>
+          <text x="170" y="32" fill="rgba(200,220,230,.7)" font-size="10" text-anchor="middle">you only see ~30 yd in the fog</text>
+          <circle cx="170" cy="150" r="24" fill="#3a5560" stroke="#fff"/><text x="170" y="154" fill="#fff" font-size="9.5" text-anchor="middle" font-weight="700">GLOOM</text>
+          <circle cx="170" cy="112" r="7" fill="#6fa8ff"/><circle cx="196" cy="118" r="7" fill="#6fa8ff" opacity=".7"/>
+          <g fill="#ff8f6b"><circle cx="150" cy="186" r="6"/><circle cx="190" cy="186" r="6"/></g>
+          <g fill="#6fcf6f"><circle cx="110" cy="210" r="6"/><circle cx="230" cy="210" r="6"/></g>
+          <!-- renewing fog zone -->
+          <circle cx="170" cy="150" r="60" fill="none" stroke="#ff6b6b" stroke-dasharray="3 3"/>
+          <text x="98" y="96" fill="#ff9a9a" font-size="9.5" text-anchor="middle">heals Horrors</text>
+          <!-- horror -->
+          <circle cx="370" cy="90" r="14" fill="#6a4a8a" stroke="#d6b0ff"/><text x="370" y="68" fill="#d6b0ff" font-size="10" text-anchor="middle">Horror</text>
+          <g fill="#ff8f6b"><circle cx="340" cy="120" r="6"/><circle cx="360" cy="126" r="6"/><circle cx="392" cy="118" r="6"/></g>
+          <path d="M250 180 C 300 170, 320 140, 336 126" stroke="#ffd254" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+          <text x="370" y="160" fill="#ffd254" font-size="10" text-anchor="middle">add group runs out</text>
+          <text x="370" y="172" fill="#ffd254" font-size="10" text-anchor="middle">and burns it there</text>
+          <text x="20" y="262" fill="rgba(255,255,255,.65)" font-size="10">Writhing Agony (328 Nature every 2 s to everyone) stops only when the Horror dies.</text>
+        </svg>
+        <figcaption>Some raids split into a boss group and a Horror group, each with its own healers.</figcaption>
+      </figure>
+    </div>
+    <div>
+      <table>
+        <tr><th>Ability</th><th>What it does</th></tr>
+        <tr><td>Beseech the Mists</td><td>3 s cast: a Mist-Forgotten Horror (~56k HP) at a random spot. About 3 per kill.</td></tr>
+        <tr><td>Writhing Agony</td><td><span class="sch nature">Nature</span> Each living Horror: 328 to the whole raid every 2 s. ~55% of all damage.</td></tr>
+        <tr><td>Renewing Fog</td><td>Heals a Horror 10% per second while it's near the boss.</td></tr>
+        <tr><td>Gruesome Wail</td><td><span class="sch phys">Physical</span> ~1,687 to everyone within 30 yd, about every 18 s.</td></tr>
+        <tr><td>Mournful Blow</td><td>Knockback + threat wipe on the tank, about every 40 s.</td></tr>
+        <tr><td>Foglurkers</td><td>Melee adds; pick them up.</td></tr>
+      </table>
+      <p class="note">One guide says he hides in the lake and only shows up when the tank walks into the water, and that leaving the water resets him. Only that one guide says so. Typical kill ~2:50.</p>
+      <p class="loot">Notable loot: <span class="ep">Boots of Hidden Tracks</span> (ilvl 75), Old Gloomlurker Eye, Wand of Forgotten Wails, Dreadmire Hatchet.</p>
+    </div>
+  </div>
+  <div class="roles">
+    <div class="role tank"><h4>Tanks</h4><ul><li>Taunt right after each Mournful Blow.</li><li>Keep him still so Horrors can be pulled away.</li></ul></div>
+    <div class="role heal"><h4>Healers</h4><ul><li>Raid healing is hardest while a Horror lives.</li><li>Top everyone before each Wail.</li></ul></div>
+    <div class="role dps"><h4>DPS</h4><ul><li>Horror is priority one, killed away from the boss.</li><li>Call where it spawned.</li></ul></div>
+  </div>
+</section>
+
+<!-- ================================================================ GHARALIS -->
+<section class="panel" id="gharalis">
+  <div class="boss-head"><span class="num">6</span><h2>Gharalis the Abyssal</h2><span class="sub">The Undergrove</span></div>
+  <div class="tags"><span class="tag ok">From kill logs</span><span class="tag">Husk ~600k + ghost ~620k</span><span class="tag">2 tanks</span><span class="tag">Wipe rate 72%</span></div>
+  <div class="tldr"><div class="t">The fight in three lines</div><ol>
+    <li><b>Before the pull:</b> bring the three Pearls of Elune up from the water and put them on the empty stands together. Each pearl only lasts about a minute.</li>
+    <li>Burn the husk to 0%. <b>Kathris's ghost</b> comes out: tank her and push her to ~60%. The husk comes back <b>taking +20% damage</b>, so use cooldowns. When the husk dies again, Kathris flees.</li>
+    <li>Heal the raid through every <b>Boiling Scream</b>. Wash Reeking Miasma off in the water (dispels don't work). Swap tanks after each Vicious Bite.</li>
+  </ol></div>
+  <div class="grid2">
+    <div>
+      <figure>
+        <svg viewBox="0 0 460 160" role="img" aria-label="Gharalis phases">
+          <rect width="460" height="160" fill="#0b1a26"/>
+          <text x="12" y="20" fill="#e8dcc6" font-size="12" font-weight="600">The fight in order (~3 min)</text>
+          <g font-size="10" fill="#fff" text-anchor="middle">
+            <rect x="20" y="36" width="70" height="26" fill="#2a4a5a"/><text x="55" y="53">pearls</text>
+            <rect x="90" y="36" width="120" height="26" fill="#3c6b3c"/><text x="150" y="53">husk 100 → 0%</text>
+            <rect x="210" y="36" width="60" height="26" fill="#6b3fa0"/><text x="240" y="49">Kathris</text><text x="240" y="59" font-size="8.5">to ~60%</text>
+            <rect x="270" y="36" width="120" height="26" fill="#b33"/><text x="330" y="49">husk again</text><text x="330" y="59" font-size="8.5">+20% dmg taken</text>
+            <rect x="390" y="36" width="50" height="26" fill="#6b3fa0" opacity=".7"/><text x="415" y="49" font-size="9">Wail</text><text x="415" y="59" font-size="8.5">she flees</text>
+          </g>
+          <g fill="rgba(255,255,255,.55)" font-size="9.5" text-anchor="middle"><text x="90" y="78">pull</text><text x="210" y="78">~1:05</text><text x="270" y="78">~1:40</text><text x="390" y="78">~2:45</text></g>
+          <text x="20" y="104" fill="rgba(255,255,255,.75)" font-size="10">Piercing Wail stuns the whole raid (healers too) for 8 s as she leaves.</text>
+          <text x="20" y="120" fill="rgba(255,255,255,.75)" font-size="10">Damage done to Kathris here carries over: she's the next boss.</text>
+          <text x="20" y="140" fill="rgba(255,255,255,.55)" font-size="9.5">Fish packs in the water kill tanks and see stealth: a hunter pet can pull them away.</text>
+        </svg>
+      </figure>
+    </div>
+    <div>
+      <table>
+        <tr><th>Ability</th><th>What it does</th></tr>
+        <tr><td>Boiling Scream</td><td><span class="sch phys">Physical</span> 2 s cast, ~1,013–1,238 to everyone within 60 yd, then a bleed 225–275 every 2 s for 30 s. ~54% of damage; about 5 per kill.</td></tr>
+        <tr><td>Reeking Miasma</td><td><span class="sch nature">Nature</span> −30% speed, 326–361 every 1.5 s to you and players nearby. Jump in the water to remove it.</td></tr>
+        <tr><td>Rotting Spit</td><td>3 s cast, ~1,562 where it lands, then an acid pool (~900 Nature per second for 40 s). Tank drags him in a slow circle.</td></tr>
+        <tr><td>Boiling Water</td><td><span class="sch phys">Physical</span> 3,093 every 0.5 s in bubbling water: get out when it boils.</td></tr>
+        <tr><td>Vicious Bite</td><td><span class="sch phys">Physical</span> ~9,841 on the tank, then a 1,250-per-second bleed for 20 s. Swap.</td></tr>
+        <tr><td>Piercing Wail</td><td>Stuns everyone for 8 s, at the end.</td></tr>
+      </table>
+      <p class="loot">Notable loot: <span class="ep">Gharalis' Nightmare</span> (ilvl 75 neck), Halberd of Regret, Abysswalker Greathammer, Pauldrons of the Hollow God.</p>
+    </div>
+  </div>
+  <div class="roles">
+    <div class="role tank"><h4>Tanks</h4><ul><li>Swap on every Vicious Bite.</li><li>One tank picks up Kathris the moment she appears.</li></ul></div>
+    <div class="role heal"><h4>Healers</h4><ul><li>Raid cooldown on each Boiling Scream.</li><li>Miasma can't be dispelled: tell them to swim.</li></ul></div>
+    <div class="role dps"><h4>DPS</h4><ul><li>Hard push on Kathris while she's out.</li><li>Potions and cooldowns for the second husk.</li></ul></div>
+  </div>
+</section>
+
+<!-- ================================================================ KATHRIS -->
+<section class="panel" id="kathris">
+  <div class="boss-head"><span class="num">7</span><h2>Kathris the Haunted</h2><span class="sub">The Undergrove (last)</span></div>
+  <div class="tags"><span class="tag ok">From kill logs</span><span class="tag">Starts where Gharalis left her</span><span class="tag">2 tanks</span><span class="tag warn">Interrupt fight</span><span class="tag">Wipe rate 87%</span></div>
+  <div class="tldr"><div class="t">The fight in three lines</div><ol>
+    <li><b>Interrupt every Shriek</b> (every 10–15 s) with a set rotation. A missed kick hits everyone for ~2,343, locks out spellcasting and curses people.</li>
+    <li>Soul Rip makes <b>clones (Fragmented Souls)</b> of several players that walk to her: 5, then 8, then 11–12. <b>AoE them down</b> before they arrive. Each one that reaches her stacks Malady on the whole raid.</li>
+    <li>Swap tanks after <b>every Shrouding Bolt</b> (+100% on the next). Fear Ward or Tremor Totem for her fear aura.</li>
+  </ol></div>
+  <div class="grid2">
+    <div>
+      <figure>
+        <svg viewBox="0 0 460 260" role="img" aria-label="Kathris souls walking to her">
+          <rect width="460" height="260" fill="#0f0c16"/>
+          <circle cx="330" cy="130" r="26" fill="#3a2a55" stroke="#c3a2ef"/><text x="330" y="134" fill="#fff" font-size="10" text-anchor="middle" font-weight="700">KATHRIS</text>
+          <circle cx="296" cy="112" r="7" fill="#6fa8ff"/>
+          <!-- souls -->
+          <g fill="rgba(195,162,239,.55)" stroke="#e7d6ff">
+            <circle cx="60" cy="60" r="8"/><circle cx="50" cy="130" r="8"/><circle cx="70" cy="200" r="8"/><circle cx="120" cy="90" r="8"/><circle cx="110" cy="170" r="8"/>
+          </g>
+          <g stroke="#c3a2ef" stroke-width="1.5" stroke-dasharray="4 4" fill="none">
+            <path d="M68 62 L 300 124" marker-end="url(#arrW)"/><path d="M58 130 L 300 130"/><path d="M78 198 L 300 138"/><path d="M128 92 L 300 126"/><path d="M118 168 L 300 134"/>
+          </g>
+          <text x="80" y="236" fill="#d6b0ff" font-size="10" text-anchor="middle">souls walk to her</text>
+          <!-- aoe zone -->
+          <ellipse cx="190" cy="130" rx="44" ry="70" fill="rgba(255,143,107,.12)" stroke="#ff8f6b" stroke-dasharray="5 4"/>
+          <text x="190" y="216" fill="#ff8f6b" font-size="10" text-anchor="middle">AoE them here</text>
+          <g fill="#ff8f6b"><circle cx="200" cy="96" r="6"/><circle cx="210" cy="162" r="6"/></g>
+          <text x="330" y="190" fill="#ff9a9a" font-size="10" text-anchor="middle">each soul that arrives:</text>
+          <text x="330" y="203" fill="#ff9a9a" font-size="10" text-anchor="middle">Malady on everyone</text>
+          <text x="330" y="216" fill="#ff9a9a" font-size="10" text-anchor="middle">(625/s, stacks)</text>
+          <text x="20" y="22" fill="#e8dcc6" font-size="12" font-weight="600">Soul waves: 5 → 8 → 11–12</text>
+        </svg>
+        <figcaption>Soul Tether (3 s cast) pulls every living soul to her for 30 s. That's when melee stand at the edge of her hitbox and everyone AoEs. Souls can't be slowed.</figcaption>
+      </figure>
+    </div>
+    <div>
+      <table>
+        <tr><th>Ability</th><th>What it does</th></tr>
+        <tr><td>Shriek</td><td><span class="sch shadow">Shadow</span> 2 s cast every 10–15 s, ~2,343 to all, 6 s lockout, curses. <b>Kick every cast</b> (Kick, Pummel, Shield Bash, Earth Shock, Counterspell).</td></tr>
+        <tr><td>Haunt</td><td><span class="sch shadow">Shadow</span> 1.5 s cast, Shadow every second for 5 s to everyone within 100 yd. ~26% of damage.</td></tr>
+        <tr><td>Malady</td><td><span class="sch shadow">Shadow</span> 625 per second for 5 s, stacking, per soul that arrives. Most deaths in wipes.</td></tr>
+        <tr><td>Soul Rip</td><td>After 5 s you take 15% of your HP, are stunned 2 s, and a soul splits off. ~34k HP each.</td></tr>
+        <tr><td>Shrouding Bolt</td><td><span class="sch shadow">Shadow</span> 1.5 s cast on the tank, 5,057–5,877, next bolt +100% for 25 s.</td></tr>
+        <tr><td>Tortured Mind</td><td><span class="sch shadow">Curse</span> 12 s, ~1,700 per hit. Mages and Druids decurse.</td></tr>
+        <tr><td>Aura of Fear</td><td>Fears everyone within 50 yd for 3 s.</td></tr>
+        <tr><td>Soul Vigor</td><td>+2% Shadow damage for her per soul absorbed.</td></tr>
+      </table>
+      <p class="loot">Drops the <span class="ep">Tier 1 shoulder token</span>. Also: Soulrip Staff, Whisperchain Amulet, Phantomspeaker Mask.</p>
+    </div>
+  </div>
+  <div class="roles">
+    <div class="role tank"><h4>Tanks</h4><ul><li>Swap after every Shrouding Bolt.</li><li>Berserker Rage or Fear Ward for the fear.</li></ul></div>
+    <div class="role heal"><h4>Healers</h4><ul><li>Heal Soul Rip targets right after the 15% hit.</li><li>Decurse Tortured Mind.</li><li>Holy Wrath is great on the undead souls.</li></ul></div>
+    <div class="role dps"><h4>DPS</h4><ul><li>Kick rotation, posted before the pull.</li><li>Swap to souls the moment Tether starts.</li></ul></div>
+  </div>
+</section>
+
+<!-- ================================================================ ANARA -->
+<section class="panel" id="anara">
+  <div class="boss-head"><span class="num">8</span><h2>Anara Chillwind</h2><span class="sub">Priestess of the Eclipse · Southern Peaks</span></div>
+  <div class="tags"><span class="tag ok">From kill logs</span><span class="tag">~1.3M HP (−20% hotfix)</span><span class="tag">2 tanks</span><span class="tag bad">Wipe rate 94%: hardest</span></div>
+  <div class="tldr"><div class="t">The fight in three lines</div><ol>
+    <li><b>Spread 3+ yards</b> from everyone at all times. Starfall drops a ~4,800 Arcane star on every spot a player stood, and it's the top killer.</li>
+    <li>Marked players <b>walk away first, then get dispelled</b>. Removing a mark leaves a pool: a slowing star (Lunar) or a <b>void that pulls you in and kills you</b> (Umbral). Dispel at the edge, all around the same time.</li>
+    <li>At ~2:15 <b>Singularity</b> pulls everyone to the middle for 15 s: run out as it starts. Top the raid before each <b>Lunar Cascade</b>.</li>
+  </ol></div>
+  <div class="grid2">
+    <div>
+      <figure>
+        <svg viewBox="0 0 460 300" role="img" aria-label="Anara dispels at the edge">
+          <rect width="460" height="300" fill="#0c1424"/>
+          <circle cx="230" cy="150" r="135" fill="rgba(120,140,220,.05)" stroke="rgba(180,190,255,.35)"/>
+          <circle cx="230" cy="150" r="22" fill="#4a4f9a" stroke="#fff"/><text x="230" y="154" fill="#fff" font-size="10" text-anchor="middle" font-weight="700">ANARA</text>
+          <circle cx="230" cy="114" r="7" fill="#6fa8ff"/>
+          <!-- spread raid with 3yd rings -->
+          <g fill="none" stroke="rgba(255,255,255,.2)" stroke-dasharray="2 3">
+            <circle cx="180" cy="190" r="11"/><circle cx="210" cy="206" r="11"/><circle cx="250" cy="206" r="11"/><circle cx="280" cy="190" r="11"/><circle cx="160" cy="150" r="11"/><circle cx="300" cy="150" r="11"/>
+          </g>
+          <g><circle cx="180" cy="190" r="5" fill="#ff8f6b"/><circle cx="210" cy="206" r="5" fill="#6fcf6f"/><circle cx="250" cy="206" r="5" fill="#ff8f6b"/><circle cx="280" cy="190" r="5" fill="#6fcf6f"/><circle cx="160" cy="150" r="5" fill="#ff8f6b"/><circle cx="300" cy="150" r="5" fill="#ff8f6b"/></g>
+          <text x="230" y="236" fill="rgba(255,255,255,.7)" font-size="9.5" text-anchor="middle">3 yd apart: one star, one person</text>
+          <!-- lunar mark to edge -->
+          <circle cx="380" cy="80" r="16" fill="rgba(180,200,255,.25)" stroke="#cfe0ff"/><circle cx="380" cy="80" r="5" fill="#ff8f6b" stroke="#cfe0ff" stroke-width="2"/>
+          <path d="M296 144 L 368 90" stroke="#ffd254" stroke-width="2" marker-end="url(#arr)"/>
+          <text x="388" y="112" fill="#cfe0ff" font-size="9.5" text-anchor="middle">Lunar: star pool</text>
+          <!-- umbral mark to edge -->
+          <circle cx="80" cy="230" r="28" fill="rgba(60,20,90,.55)" stroke="#c3a2ef"/><circle cx="80" cy="230" r="8" fill="#000"/>
+          <path d="M160 156 L 96 216" stroke="#ffd254" stroke-width="2" marker-end="url(#arr)"/>
+          <text x="80" y="276" fill="#c3a2ef" font-size="9.5" text-anchor="middle">Umbral: void pulls in</text>
+          <text x="80" y="288" fill="#ff9a9a" font-size="9.5" text-anchor="middle">touch the middle = dead</text>
+          <text x="12" y="22" fill="#ffd254" font-size="11" font-weight="600">Walk out first → then get dispelled</text>
+        </svg>
+        <figcaption>Pools from dispelled marks stay for a while. Put them at the edge, spread around the room, so the middle stays usable. Blizzard called this fight "a very big dispel check".</figcaption>
+      </figure>
+    </div>
+    <div>
+      <table>
+        <tr><th>Ability</th><th>What it does</th></tr>
+        <tr><td>Starfall</td><td><span class="sch arcane">Arcane</span> 2.5 s cast. The ground is marked, then ~4,842 lands on each spot within 3 yd. Over 2,000 deaths in wipes.</td></tr>
+        <tr><td>Lunar Mark</td><td><span class="sch arcane">Magic</span> 723–760 per second until dispelled. On removal a Collapsing Star (slow + Arcane every 2 s).</td></tr>
+        <tr><td>Umbral Mark</td><td><span class="sch shadow">Magic</span> 1,523–1,601 every 3 s until dispelled. On removal an Umbral Void that pulls within 20 yd; touching the centre kills.</td></tr>
+        <tr><td>Lunar / Umbral Fire</td><td>Tank burn; when it ends, 3,000+ to everyone within 20 yd. The tank steps away from the raid.</td></tr>
+        <tr><td>Lunar Cascade</td><td><span class="sch arcane">Arcane</span> 1 s cast, three stars on her spot, 1,306–1,443 to the raid + knockback.</td></tr>
+        <tr><td>Singularity</td><td><span class="sch shadow">Shadow</span> 2 s cast, about 2:15: a black hole pulls for 15 s, 226–250 every 0.5 s. Falling in kills.</td></tr>
+        <tr><td>Astral Bulwark</td><td>Absorbs physical damage and drains mana of attackers. Hit her with spells.</td></tr>
+      </table>
+      <p class="note"><b>Prep:</b> Arcane and Shadow protection; lots of Priests and Paladins for dispels. Typical kill ~2:40. The hotfix made Starfall land half a second later, with a ground marker first.</p>
+      <p class="loot">Notable loot: Eventide Blade, Wand of Pale Light, Prism of Duality, Robe of Veiled Stars, Phasewalkers.</p>
+    </div>
+  </div>
+  <div class="roles">
+    <div class="role tank"><h4>Tanks</h4><ul><li>With Lunar or Umbral Fire, walk away before it ends.</li><li>Swap so the other tank holds her.</li></ul></div>
+    <div class="role heal"><h4>Healers</h4><ul><li>Dispel only after the target has moved out.</li><li>Time dispels together.</li><li>Top the raid before Cascade.</li></ul></div>
+    <div class="role dps"><h4>DPS</h4><ul><li>3 yd spacing, always.</li><li>Run out when Singularity starts.</li><li>Spells, not melee, during Bulwark.</li></ul></div>
+  </div>
+</section>
+
+<!-- ================================================================ MINDEREL -->
+<section class="panel" id="minderel">
+  <div class="boss-head"><span class="num">9</span><h2>Elder Minderel</h2><span class="sub">The Restoration of Ala'ro · Southern Peaks</span></div>
+  <div class="tags"><span class="tag ok">From kill logs</span><span class="tag">Minderel ~1.6M</span><span class="tag">3 tanks</span><span class="tag">Heal-the-ally fight</span><span class="tag">Wipe rate 83%</span></div>
+  <div class="tldr"><div class="t">The fight in three lines</div><ol>
+    <li>Kill the two <b>Huntresses</b> one at a time. Leave Lunar Rage circles (12 yd) as the 5 s cast starts.</li>
+    <li>Waves of druid adds come in while <b>Ala'ro</b>, a frozen bear god, fills up. <b>Stun-chain Druids of the Claw</b> when they Berserk (they one-shot tanks). Keep adds out of the water.</li>
+    <li>Minderel is <b>immune until Ala'ro is full</b>. Then burn him, saving Fire damage for <b>Crystallize</b> (stunned, +25% Fire taken).</li>
+  </ol></div>
+  <div class="grid2">
+    <div>
+      <figure>
+        <svg viewBox="0 0 460 170" role="img" aria-label="Minderel phases">
+          <rect width="460" height="170" fill="#0b1a26"/>
+          <text x="12" y="20" fill="#e8dcc6" font-size="12" font-weight="600">Three parts (~5 min kill)</text>
+          <g font-size="10" fill="#fff" text-anchor="middle">
+            <rect x="20" y="36" width="130" height="28" fill="#6b3fa0"/><text x="85" y="49">1 · Huntresses</text><text x="85" y="59" font-size="8.5">~314k each, one at a time</text>
+            <rect x="150" y="36" width="110" height="28" fill="#3c6b3c"/><text x="205" y="49">2 · Druid waves</text><text x="205" y="59" font-size="8.5">Ala'ro fills 76 → 92%+</text>
+            <rect x="260" y="36" width="180" height="28" fill="#b33"/><text x="350" y="49">3 · Ala'ro full → burn Minderel</text><text x="350" y="59" font-size="8.5">adds keep coming</text>
+          </g>
+          <g fill="rgba(255,255,255,.55)" font-size="9.5" text-anchor="middle"><text x="20" y="80">0:00</text><text x="150" y="80">~1:20</text><text x="260" y="80">~2:30</text><text x="440" y="80">~5:00</text></g>
+          <!-- crystallize -->
+          <rect x="300" y="96" width="34" height="16" fill="#ff8a50"/><rect x="370" y="96" width="34" height="16" fill="#ff8a50"/>
+          <text x="352" y="128" fill="#ffab80" font-size="10" text-anchor="middle">Crystallize: 10 s stun, +25% Fire taken</text>
+          <text x="20" y="108" fill="rgba(255,255,255,.75)" font-size="10">Healers save mana</text>
+          <text x="20" y="120" fill="rgba(255,255,255,.75)" font-size="10">in part 2.</text>
+          <text x="20" y="152" fill="rgba(255,255,255,.55)" font-size="9.5">Casters appear on ice platforms left and right: ranged kill them there.</text>
+        </svg>
+      </figure>
+    </div>
+    <div>
+      <table>
+        <tr><th>Ability</th><th>What it does</th></tr>
+        <tr><td>Moonfire</td><td><span class="sch arcane">Arcane</span> 1,841–2,138, then 1,194 every 3 s for 12 s, spread over the raid. About half of all damage.</td></tr>
+        <tr><td>Lunar Rage</td><td><span class="sch arcane">Huntress</span> 5 s cast, 2,655 within 12 yd, then ~2,000 per second. Leave.</td></tr>
+        <tr><td>Glaive</td><td>Huntress: bounces between nearby players.</td></tr>
+        <tr><td>Berserk</td><td>Druid of the Claw: +200% attack speed, +500% damage for 10 s. Hits of 30,000+ seen. Hammer of Justice, Kidney Shot, Bash, Concussion Blow.</td></tr>
+        <tr><td>Cyclone</td><td>Druid of the Talon: goes out and back, 6 s stun, −75% healing taken.</td></tr>
+        <tr><td>Thorns Aura</td><td>99% damage reduction and reflects damage while Ala'ro isn't full. Don't hit it.</td></tr>
+        <tr><td>Bloom / Lucent Beam</td><td>A Nature poison (cure it) and an Arcane magic DoT (dispel it).</td></tr>
+        <tr><td>Crystallize</td><td>Minderel stunned 10 s and takes +25% Fire. Seen up to 9 times in a kill.</td></tr>
+      </table>
+      <p class="loot">Notable loot: Shroud of Vitality, Headdress of Enduring Faith, Vest of Unshackled Beasts, Waistband of Ala'ro.</p>
+    </div>
+  </div>
+  <div class="roles">
+    <div class="role tank"><h4>Tanks</h4><ul><li>One per Huntress, kept apart.</li><li>Third tank stacks Sentinels and Talons.</li><li>Never drag adds into the water: it resets them.</li></ul></div>
+    <div class="role heal"><h4>Healers</h4><ul><li>Heal through Moonfire; cure Bloom; dispel Beam.</li><li>Heal the raid before Cyclones.</li></ul></div>
+    <div class="role dps"><h4>DPS</h4><ul><li>Stuns ready for every Berserk bear.</li><li>Mages and Warlocks: burst Fire on Crystallize.</li></ul></div>
+  </div>
+</section>
+
+<!-- ================================================================ TRACKER -->
+<section class="panel" id="tracker">
+  <div class="boss-head"><span class="num">10</span><h2>Tracker Stillwind</h2><span class="sub">Southern Peaks (last)</span></div>
+  <div class="tags"><span class="tag ok">From kill logs</span><span class="tag">~2.3M HP</span><span class="tag">2 tanks</span><span class="tag warn">Enrages ~3:00</span><span class="tag">Wipe rate 84%</span></div>
+  <div class="tldr"><div class="t">The fight in three lines</div><ol>
+    <li>He swaps between a <b>bow</b> (Multi-Shot cones, Serrated Barb) and <b>blades</b> (fire and frost weapons, Freezing Arrow traps, Pierce Armor) about every 40–60 s.</li>
+    <li><b>Serrated Barb</b> is the #1 killer: heal the target at once. Step out of Multi-Shot cones and <b>never step on an armed trap</b>.</li>
+    <li><b>Howling Wind</b> pushes everyone: walk against it, or it blows you off the platform or out the entrance. He enrages near the end, so <b>Bloodlust</b> there.</li>
+  </ol></div>
+  <div class="grid2">
+    <div>
+      <figure>
+        <svg viewBox="0 0 460 280" role="img" aria-label="Tracker modes and wind">
+          <rect width="460" height="280" fill="#0b1a26"/>
+          <text x="12" y="20" fill="#e8dcc6" font-size="12" font-weight="600">Mode cycle (one kill)</text>
+          <g font-size="10" fill="#fff" text-anchor="middle">
+            <rect x="20" y="32" width="80" height="22" fill="#3b7bb5"/><text x="60" y="47">bow</text>
+            <rect x="100" y="32" width="120" height="22" fill="#a33"/><text x="160" y="47">blades</text>
+            <rect x="220" y="32" width="80" height="22" fill="#3b7bb5"/><text x="260" y="47">bow</text>
+            <rect x="300" y="32" width="80" height="22" fill="#a33"/><text x="340" y="47">blades</text>
+            <rect x="380" y="32" width="60" height="22" fill="#e07a2a"/><text x="410" y="47">enrage</text>
+          </g>
+          <g fill="rgba(255,255,255,.55)" font-size="9" text-anchor="middle"><text x="20" y="66">0:00</text><text x="100" y="66">0:40</text><text x="220" y="66">1:40</text><text x="300" y="66">2:20</text><text x="380" y="66">~3:00</text></g>
+          <!-- platform & wind -->
+          <rect x="40" y="90" width="300" height="170" rx="10" fill="rgba(200,230,255,.06)" stroke="rgba(200,230,255,.35)"/>
+          <rect x="336" y="150" width="10" height="50" fill="#0b1a26" stroke="#ff6b6b"/>
+          <text x="380" y="166" fill="#ff9a9a" font-size="10" text-anchor="middle">entrance:</text><text x="380" y="179" fill="#ff9a9a" font-size="10" text-anchor="middle">pushed out</text><text x="380" y="192" fill="#ff9a9a" font-size="10" text-anchor="middle">= dead</text>
+          <circle cx="160" cy="175" r="20" fill="#5a7a9a" stroke="#fff"/><text x="160" y="179" fill="#fff" font-size="9.5" text-anchor="middle" font-weight="700">TRACKER</text>
+          <g stroke="#cfe0ff" stroke-width="2.5" marker-end="url(#arrW)" opacity=".8"><path d="M90 110 L 150 110"/><path d="M90 240 L 150 240"/><path d="M200 120 L 260 120"/></g>
+          <text x="120" y="104" fill="#cfe0ff" font-size="9.5" text-anchor="middle">Howling Wind</text>
+          <g fill="#ff8f6b"><circle cx="230" cy="200" r="6"/><circle cx="250" cy="160" r="6"/></g>
+          <path d="M262 206 L 216 206" stroke="#ffd254" stroke-width="2" marker-end="url(#arr)"/>
+          <text x="250" y="226" fill="#ffd254" font-size="9.5" text-anchor="middle">walk into it</text>
+          <!-- multishot cone -->
+          <path d="M160 175 L 80 150 L 90 225 Z" fill="rgba(255,107,107,.12)" stroke="#ff6b6b" stroke-dasharray="4 3"/>
+          <text x="70" y="262" fill="#ff9a9a" font-size="9.5">Multi-Shot cone: step out</text>
+        </svg>
+        <figcaption>Wind comes in two pushes, a light one then a heavy one. Stand where the push carries you toward the middle, not toward an edge or the entrance.</figcaption>
+      </figure>
+    </div>
+    <div>
+      <table>
+        <tr><th>Ability</th><th>What it does</th></tr>
+        <tr><td>Serrated Barb</td><td><span class="sch phys">Physical</span> ~2,226–2,460, then ~1,100 every 3 s for 15 s. ~35% of damage; top killer.</td></tr>
+        <tr><td>Biting Chill</td><td><span class="sch frost">Frost</span> 133 every 3 s to everyone and a 10% slow. Frost resistance helps.</td></tr>
+        <tr><td>Multi-Shot</td><td><span class="sch phys">Physical</span> 4 s channel, cone at a player's spot, ~1,500 per second.</td></tr>
+        <tr><td>Freezing Arrow / Trap</td><td><span class="sch frost">Frost</span> Trap spots on several players arm after 3 s: 6 s stun and ~2,000. Move first.</td></tr>
+        <tr><td>Pierce Armor</td><td>Tank: −75% armor for 15 s. Taunt off.</td></tr>
+        <tr><td>Fiery / Frosted Armaments</td><td>Blade mode: ~3,300 Fire on a player within 20 yd, and a Frost DoT.</td></tr>
+        <tr><td>Howling Wind</td><td>3 s cast, push then heavy push. About 4 per kill.</td></tr>
+        <tr><td>Enrage</td><td>+15% attack speed, more damage, at about 3:00 (trigger unknown).</td></tr>
+      </table>
+      <p class="loot">Drops the <span class="ep">Tier 1 boots token</span>. Also: Cloak of the Unerring, Godhunter Grips, Tome of Tranquilizing Shot (Hunter).</p>
+    </div>
+  </div>
+  <div class="roles">
+    <div class="role tank"><h4>Tanks</h4><ul><li>Swap on Pierce Armor.</li><li>Cooldowns in blade mode and at the enrage.</li></ul></div>
+    <div class="role heal"><h4>Healers</h4><ul><li>Instant big heal on every Barb target.</li><li>Steady raid healing for Biting Chill.</li></ul></div>
+    <div class="role dps"><h4>DPS</h4><ul><li>Stay fairly close to him, so cones are short.</li><li>Lust at the enrage.</li></ul></div>
+  </div>
+</section>
+
+<!-- ================================================================ COUNCIL -->
+<section class="panel" id="council">
+  <div class="boss-head"><span class="num">11</span><h2>Council of Thorns</h2><span class="sub">The Rootspire · opens after all 3 wings</span></div>
+  <div class="tags"><span class="tag ok">From kill logs</span><span class="tag">4 druids, shared ~2.5M</span><span class="tag">4 tanks</span><span class="tag">Wipe rate 91%</span></div>
+  <div class="tldr"><div class="t">The fight in three lines</div><ol>
+    <li>Four druids, <b>one tank each, pulled far apart</b>. Keep everyone out of <b>Hurricane</b> (40 yd, ~1,400 Nature every 2 s, −50% speed), the biggest killer.</li>
+    <li><b>Interrupt Mave's Tranquility</b> (heals ~18,000 every 2 s), with one fast kicker on her. Purge their Guidance buffs.</li>
+    <li>Sendariel's <b>Maul</b> kills tanks and he <b>stuns his tank</b> about once a minute, so the second tank taunts. Hit whoever <i>doesn't</i> have Barkskin up.</li>
+  </ol></div>
+  <div class="grid2">
+    <div>
+      <figure>
+        <svg viewBox="0 0 460 300" role="img" aria-label="Council split">
+          <rect width="460" height="300" fill="#101a12"/>
+          <!-- ramp -->
+          <path d="M40 60 L 420 60 L 420 110 L 40 110 Z" fill="rgba(198,175,141,.08)" stroke="rgba(198,175,141,.35)"/>
+          <text x="230" y="52" fill="#c6af8d" font-size="10" text-anchor="middle">ramp toward the entrance</text>
+          <g font-size="9.5" text-anchor="middle" fill="#fff">
+            <circle cx="100" cy="85" r="15" fill="#7a5a2a"/><text x="100" y="128">Sendariel (bear)</text>
+            <circle cx="230" cy="85" r="15" fill="#4a4f9a"/><text x="230" y="128">Starsong</text>
+            <circle cx="360" cy="85" r="15" fill="#3c6b3c"/><text x="360" y="128">Mave (healer)</text>
+          </g>
+          <g fill="#6fa8ff"><circle cx="100" cy="66" r="5"/><circle cx="230" cy="66" r="5"/><circle cx="360" cy="66" r="5"/></g>
+          <!-- bottom -->
+          <circle cx="230" cy="230" r="18" fill="#5a8a3a"/><text x="230" y="234" fill="#fff" font-size="9" text-anchor="middle">Ashleaf</text>
+          <circle cx="230" cy="230" r="62" fill="rgba(110,220,110,.1)" stroke="#9be69b" stroke-dasharray="5 4"/>
+          <text x="230" y="160" fill="#9be69b" font-size="10" text-anchor="middle">Hurricane reaches 40 yd</text>
+          <g fill="#8a6a3a"><rect x="300" y="244" width="10" height="14" rx="2"/><rect x="316" y="256" width="10" height="14" rx="2"/><rect x="290" y="262" width="10" height="14" rx="2"/></g>
+          <text x="360" y="292" fill="#c6af8d" font-size="9.5" text-anchor="middle">Treants: kite with slows</text>
+          <text x="100" y="292" fill="rgba(255,255,255,.7)" font-size="9.5" text-anchor="middle">healers, hunters/mages</text>
+          <text x="100" y="280" fill="rgba(255,255,255,.7)" font-size="9.5" text-anchor="middle">Ashleaf + tank, a few</text>
+          <!-- raid -->
+          <g fill="#ff8f6b"><circle cx="210" cy="96" r="5"/><circle cx="250" cy="96" r="5"/><circle cx="220" cy="104" r="5"/><circle cx="240" cy="104" r="5"/></g>
+          <text x="420" y="20" fill="#ffd254" font-size="10.5" text-anchor="end">main raid kills the marked druid, out of Hurricane range</text>
+        </svg>
+        <figcaption>One raid's plan from the first kills: Ashleaf stays at the bottom with his own small team, the other three get dragged up the ramp, and the raid kills one marked druid at a time.</figcaption>
+      </figure>
+    </div>
+    <div>
+      <table>
+        <tr><th>Ability</th><th>What it does</th></tr>
+        <tr><td>Maul</td><td><span class="sch phys">Sendariel</span> Next hit +10,153. Killed tanks in most wipes. Rake and Rip bleeds too.</td></tr>
+        <tr><td>Stun</td><td>Sendariel stuns his tank 10 s, about once a minute. The second tank taunts.</td></tr>
+        <tr><td>Enrage</td><td>Sendariel: a Hunter removes it with Tranquilizing Shot.</td></tr>
+        <tr><td>Hurricane</td><td><span class="sch nature">Ashleaf</span> 30 s area, ~1,400 every 2 s, −50% speed, out to 40 yd.</td></tr>
+        <tr><td>Mass Insect Swarm</td><td><span class="sch nature">Poison</span> 8,855 over 21 s, −25% hit. Cure it.</td></tr>
+        <tr><td>Force of Nature</td><td>Ashleaf: a seed that blooms into a Treant every 0.5 s. Kite them with slows and roots.</td></tr>
+        <tr><td>Starsurge / Arcane Wrath</td><td><span class="sch arcane">Starsong</span> 3 s cast ~3,900 on her target; 1.5 s casts ~780; Arcane Weakness +25% Arcane taken.</td></tr>
+        <tr><td>Tranquility</td><td><span class="sch nature">Mave</span> Heals the council ~18,000 every 2 s for 10 s. <b>Interrupt</b>.</td></tr>
+        <tr><td>Barkskin</td><td>All four: −75% damage taken for 30 s. Switch targets.</td></tr>
+      </table>
+      <p class="loot">Notable loot: Rootbinder's Boots, Leggings of Ancient Council.</p>
+    </div>
+  </div>
+  <div class="roles">
+    <div class="role tank"><h4>Tanks</h4><ul><li>Four tanks, one per druid.</li><li>Cooldowns on every Maul.</li></ul></div>
+    <div class="role heal"><h4>Healers</h4><ul><li>Cure Insect Swarm; Purge Guidance and Rejuvenation.</li><li>Never heal from inside Hurricane.</li></ul></div>
+    <div class="role dps"><h4>DPS</h4><ul><li>One kicker on Mave.</li><li>Hunters: Tranq Shot plus Treant kiting.</li></ul></div>
+  </div>
+</section>
+
+<!-- ================================================================ NYTHUS -->
+<section class="panel" id="nythus">
+  <div class="boss-head"><span class="num">12</span><h2>Nythus the Dreambound</h2><span class="sub">The Rootspire</span></div>
+  <div class="tags"><span class="tag ok">From kill logs</span><span class="tag">~3.3M HP · ends at 10%</span><span class="tag">2 tanks · 6+ healers</span><span class="tag">No enrage</span><span class="tag">Wipe rate 76%</span></div>
+  <div class="tldr"><div class="t">The fight in three lines</div><ol>
+    <li>A long <b>healing race</b>. Rootbound Agony hits everyone every 2 s for the whole fight (over half of all damage). You win when he reaches <b>10%</b>; you don't kill him.</li>
+    <li>About once a minute <b>Crushing Embrace</b> binds 5 players in brambles: <b>stun and kill the brambles</b> (~25k each) to free them.</li>
+    <li><b>Unstable Dream</b> (~0:40–1:00) gives huge mana regen and +15% haste, so healers spend freely. Then <b>Dreamless Waking</b> stuns him for 10 s at <b>double damage</b>: Bloodlust and every cooldown there.</li>
+  </ol></div>
+  <div class="grid2">
+    <div>
+      <figure>
+        <svg viewBox="0 0 460 170" role="img" aria-label="Nythus timeline">
+          <rect width="460" height="170" fill="#0b1a26"/>
+          <text x="12" y="20" fill="#e8dcc6" font-size="12" font-weight="600">First kill timeline (4:36)</text>
+          <rect x="20" y="34" width="420" height="14" fill="#3c6b3c"/><text x="230" y="45" fill="#fff" font-size="9.5" text-anchor="middle">Rootbound Agony on everyone, the whole fight</text>
+          <g font-size="9.5" fill="#fff" text-anchor="middle">
+            <rect x="80" y="56" width="40" height="22" fill="#2f7fc0"/><text x="100" y="71">Dream</text>
+            <rect x="140" y="56" width="30" height="22" fill="#b33"/><text x="155" y="68" font-size="8.5">x2</text><text x="155" y="76" font-size="7.5">dmg</text>
+          </g>
+          <g fill="#c6af8d"><rect x="56" y="84" width="8" height="10"/><rect x="140" y="84" width="8" height="10"/><rect x="200" y="84" width="8" height="10"/><rect x="290" y="84" width="8" height="10"/><rect x="380" y="84" width="8" height="10"/></g>
+          <text x="440" y="104" fill="#c6af8d" font-size="9.5" text-anchor="end">brown = Crushing Embrace (5 players)</text>
+          <g fill="rgba(255,255,255,.55)" font-size="9.5" text-anchor="middle"><text x="20" y="120">0:00</text><text x="100" y="120">~0:50</text><text x="155" y="120">~1:20</text><text x="290" y="120">3:00</text><text x="440" y="120" text-anchor="end">10% = win</text></g>
+          <text x="20" y="144" fill="rgba(255,255,255,.75)" font-size="10">Breath of Decay every ~20 s on the tank: +60% Nature taken. Swap every 2 stacks.</text>
+          <text x="20" y="160" fill="rgba(255,255,255,.75)" font-size="10">Emerald Lightning every 6–10 s: stand in pairs ~15 yd apart.</text>
+        </svg>
+      </figure>
+    </div>
+    <div>
+      <table>
+        <tr><th>Ability</th><th>What it does</th></tr>
+        <tr><td>Rootbound Agony</td><td><span class="sch nature">Nature</span> 244–256 to everyone every 2 s, start to finish.</td></tr>
+        <tr><td>Breath of Decay</td><td><span class="sch nature">Nature</span> 3 s cast, ~3,749 frontal (40 yd), +60% Nature taken for 30 s. Face it away.</td></tr>
+        <tr><td>Emerald Lightning</td><td><span class="sch nature">Nature</span> 2 s cast, chains to up to 20 players, harder each jump.</td></tr>
+        <tr><td>Crushing Embrace</td><td>~Once a minute: 5 players bound in brambles. Stun the bramble to stop its cast; kill it to free them.</td></tr>
+        <tr><td>Anguished Outburst</td><td><span class="sch nature">Nature</span> ~1,874 to everyone at once. Much worse with Breath of Decay on you.</td></tr>
+        <tr><td>Unstable Dream</td><td>5 s channel: +1,000% mana regen, +15% haste, +15% damage taken, 30 s.</td></tr>
+        <tr><td>Dreamless Waking</td><td>Nythus stunned 10 s, takes double damage.</td></tr>
+      </table>
+      <p class="note"><b>Prep:</b> Greater Nature Protection Potions, Nature Resistance Totem. Typical win ~5 min.</p>
+      <p class="loot">Notable loot: Despair's End, Gorget of Remorse, Dreambound Husk, Sky-Shorn Bracers.</p>
+    </div>
+  </div>
+  <div class="roles">
+    <div class="role tank"><h4>Tanks</h4><ul><li>Swap every 2 Breath stacks.</li><li>Boss faces away.</li></ul></div>
+    <div class="role heal"><h4>Healers</h4><ul><li>Six or more.</li><li>Pace mana; go wild during the Dream.</li></ul></div>
+    <div class="role dps"><h4>DPS</h4><ul><li>Stuns and damage on brambles.</li><li>Everything into the 10 s stun.</li></ul></div>
+  </div>
+</section>
+
+<!-- ================================================================ WILD KING -->
+<section class="panel" id="wildking">
+  <div class="boss-head"><span class="num">13</span><h2>The Wild King</h2><span class="sub">Valdrus Blackthorne · final boss</span></div>
+  <div class="tags"><span class="tag ok">From kill logs (3 kills)</span><span class="tag">~4M HP</span><span class="tag">2 tanks</span><span class="tag">6½–8½ min</span><span class="tag">Wipe rate 90%</span></div>
+  <div class="tldr"><div class="t">The fight in three lines</div><ol>
+    <li><b>100–60%:</b> he cycles three Wild God forms, ~30 s each. <b>Spider</b>: webs 5 players into tombs, so break them with AoE, dynamite or sappers. <b>Thunder Lizard</b>: charges a player, so don't clump. <b>Raven</b>: fears and a big bleed (tank swap).</li>
+    <li><b>From 60%:</b> a <b>Wild Spirit</b> every 8 s fixates someone and explodes if it reaches them, killing everyone within ~20 yd. Kill it on the way or kite it.</li>
+    <li><b>From 45%:</b> Wild Form ends the animal forms. Chain Lightning starts on the main tank (Grounding Totem), and healing pools appear: keep him out. <b>Dreamfall</b> (65% of all damage) never stops, so pace healer mana.</li>
+  </ol></div>
+  <div class="grid2">
+    <div>
+      <figure>
+        <svg viewBox="0 0 460 150" role="img" aria-label="Wild King phases">
+          <rect width="460" height="150" fill="#0b1a26"/>
+          <text x="12" y="20" fill="#e8dcc6" font-size="12" font-weight="600">Boss health</text>
+          <g font-size="10" fill="#fff" text-anchor="middle">
+            <rect x="20" y="34" width="168" height="28" fill="#5a4a7a"/><text x="104" y="47">Forms: Spider →</text><text x="104" y="58">Lizard → Raven</text>
+            <rect x="188" y="34" width="63" height="28" fill="#7a5a9a"/><text x="219" y="47">+ Wild</text><text x="219" y="58">Spirits</text>
+            <rect x="251" y="34" width="189" height="28" fill="#3c6b3c"/><text x="345" y="47">Wild Form: Chain Lightning,</text><text x="345" y="58">pools, spirits, Dreamfall</text>
+          </g>
+          <g fill="rgba(255,255,255,.6)" font-size="9.5" text-anchor="middle"><text x="20" y="78">100%</text><text x="188" y="78">60%</text><text x="251" y="78">45%</text><text x="440" y="78">0%</text></g>
+          <rect x="20" y="88" width="420" height="10" fill="#9be69b" opacity=".35"/><text x="230" y="114" fill="#9be69b" font-size="10" text-anchor="middle">Dreamfall: raid-wide Nature every 2 s from ~0:50 to the end</text>
+          <text x="20" y="138" fill="rgba(255,255,255,.55)" font-size="9.5">Tremor Totem / Fear Ward (Raven), Grounding Totem (Chain Lightning), Nature Resistance Totem.</text>
+        </svg>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 460 170" role="img" aria-label="Wild spirit kiting">
+          <rect width="460" height="170" fill="#101a12"/>
+          <circle cx="300" cy="90" r="24" fill="#4a3a2a" stroke="#fff"/><text x="300" y="94" fill="#fff" font-size="9.5" text-anchor="middle" font-weight="700">KING</text>
+          <circle cx="60" cy="90" r="12" fill="rgba(155,230,155,.5)" stroke="#9be69b"/><text x="60" y="66" fill="#9be69b" font-size="10" text-anchor="middle">Wild Spirit</text>
+          <circle cx="160" cy="90" r="7" fill="#ff8f6b" stroke="#ffd254" stroke-width="2"/>
+          <path d="M74 90 L 150 90" stroke="#9be69b" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrW)"/>
+          <circle cx="160" cy="90" r="50" fill="none" stroke="#ff6b6b" stroke-dasharray="4 3"/>
+          <text x="160" y="156" fill="#ff9a9a" font-size="10" text-anchor="middle">if it reaches you: ~20 yd blast</text>
+          <path d="M168 84 L 270 84" stroke="#ffd254" stroke-width="2" marker-end="url(#arr)"/>
+          <text x="220" y="76" fill="#ffd254" font-size="10" text-anchor="middle">kite it through the cleave</text>
+          <text x="400" y="80" fill="rgba(255,255,255,.75)" font-size="10" text-anchor="middle">or ranged kill</text>
+          <text x="400" y="93" fill="rgba(255,255,255,.75)" font-size="10" text-anchor="middle">it on the way</text>
+        </svg>
+      </figure>
+    </div>
+    <div>
+      <table>
+        <tr><th>Ability</th><th>What it does</th></tr>
+        <tr><td>Dreamfall</td><td><span class="sch nature">Nature</span> Raid debuff from ~0:50, 320–355 every 2 s, never leaves. ~2/3 of all damage.</td></tr>
+        <tr><td>Silken Tomb</td><td>Spider: 5 players in ~15,400-HP webs; they can't act. Flask of Petrification lets them act.</td></tr>
+        <tr><td>Malignancy</td><td><span class="sch nature">Poison</span> Spider: 1,250 every 3 s for 30 s. Cure.</td></tr>
+        <tr><td>Savage Slam</td><td><span class="sch phys">Lizard</span> Charges a random player: 2,812 within 15 yd + 4 s stun.</td></tr>
+        <tr><td>Dreadful Screech</td><td>Raven: fears 4–5 players for 5 s.</td></tr>
+        <tr><td>Dire Laceration</td><td>Raven: tank bleed 1,250 every 2 s for 30 s, healing halved. Swap.</td></tr>
+        <tr><td>Convoke the Spirits</td><td>From 60%: a Wild Spirit every 8 s.</td></tr>
+        <tr><td>Wild Form</td><td>15 s cast at 45%. Ends the animal forms.</td></tr>
+        <tr><td>Assimilation</td><td><span class="sch nature">Nature</span> A pool every 10 s, 1,718 every 2 s, and it heals him. Move out.</td></tr>
+        <tr><td>Cosmic Wrath</td><td><span class="sch nature">Nature</span> 2 s cast, ~4,400 on one player.</td></tr>
+      </table>
+      <p class="loot">Drops the <span class="ep">Tier 1 chest token</span>. Also: Sorlandris, Branch of a Thousand Shapes (staff), Darkened Apotheosis Signet.</p>
+    </div>
+  </div>
+  <div class="roles">
+    <div class="role tank"><h4>Tanks</h4><ul><li>Swap on Dire Laceration.</li><li>In Wild Form, the main tank eats Chain Lightning: ask for a Grounding Totem.</li></ul></div>
+    <div class="role heal"><h4>Healers</h4><ul><li>Druids shine here.</li><li>Cure Malignancy.</li><li>Save mana and cooldowns for 45%.</li></ul></div>
+    <div class="role dps"><h4>DPS</h4><ul><li>AoE tombs instantly.</li><li>Spirits before they land.</li><li>Sappers in phases 2–3.</li></ul></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>Last updated 10 December 2026, the day after the raid opened. Built from first-kill Warcraft Logs summaries (40-guild samples for most bosses; only 3–8 guilds for the last three), kill videos and client spell data (build 1.60.1.71346). Numbers are after the 10 December hotfix and before resistances and armor. Wing grouping and some kill orders come from guides, not Blizzard. Sources:</p>
+  <ul>
+    <li><a href="https://talentsforever.com/raids/hyjal-summit" rel="noopener">Talents Forever</a>: per-boss pages from Warcraft Logs samples (post-hotfix numbers)</li>
+    <li><a href="https://umbralmarket.com/forever/guides/hyjal-summit" rel="noopener">Umbral Market</a>: per-boss guides, kill timelines and spell data</li>
+    <li><a href="https://www.warcrafttavern.com/forever/guides/hyjal-summit/" rel="noopener">Warcraft Tavern</a>: layout, wings, first-wing guides</li>
+    <li><a href="https://conquestcapped.com/guides/wow-forever/wow-forever-raids-overview/" rel="noopener">ConquestCapped</a>, <a href="https://kami-labs.fr/en/wow-forever/sommet-d-hyjal-wow-forever-difficulte/" rel="noopener">Kami Labs</a>, <a href="https://wowforeverraid.com/hyjal-summit" rel="noopener">WoW Forever Raid</a>, <a href="https://classicwowforever.com/raids/hyjal-summit/" rel="noopener">Classic WoW Forever</a></li>
+  </ul>
+</footer>
+</body>
+</html>
