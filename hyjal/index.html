@@ -126,6 +126,41 @@
     .sub { color: var(--text-muted); font-size: .9rem; }
     .tag.bad { color: var(--bad); border-color: rgba(255,107,107,.4); }
     .roles { margin-top: 14px; }
+
+    /* ---- diagram animations (respect reduced-motion) ---- */
+    @media (prefers-reduced-motion: reduce) { .an-only { display: none; } }
+    @media (prefers-reduced-motion: no-preference) {
+      .an-pulse { animation: anPulse 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      .an-flash { animation: anFlash var(--d,3.5s) ease-in-out infinite; }
+      .an-blink { animation: anBlink 1.6s ease-in-out infinite; }
+      .an-march { animation: anMarch 40s linear infinite; }
+      .an-go { animation: anGo var(--d,5s) ease-in-out infinite; }
+      .an-out { animation: anOut var(--d,5s) ease-in-out infinite; }
+      .an-boom { animation: anBoom var(--d,5s) ease-out infinite; transform-box: fill-box; transform-origin: center; }
+      .an-sweep { animation: anSweep var(--d,9s) linear infinite; }
+      .an-shrink { animation: anShrink 6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: left center; }
+      .an-seq { animation: anSeq var(--d,6s) step-end infinite; }
+      .an-orbit { animation: anOrbit var(--d,12s) linear infinite; transform-box: view-box; }
+      .an-spin { animation: anSpin 14s linear infinite; transform-box: fill-box; transform-origin: center; }
+      .an-ripple { animation: anRipple 3.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+      .an-drift { animation: anDrift 1.8s ease-in infinite; }
+      .an-tug { animation: anTug 2.6s ease-in-out infinite; }
+    }
+    @keyframes anPulse { 0%,100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.05); } }
+    @keyframes anFlash { 0%,55%,100% { opacity: .3; } 65%,85% { opacity: 1; } }
+    @keyframes anBlink { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
+    @keyframes anMarch { to { stroke-dashoffset: -600; } }
+    @keyframes anGo { 0%,12% { transform: none; opacity: 1; } 55%,85% { transform: translate(var(--dx,0px),var(--dy,0px)); opacity: 1; } 95% { transform: translate(var(--dx,0px),var(--dy,0px)); opacity: 0; } 100% { transform: none; opacity: 0; } }
+    @keyframes anOut { 0%,12% { transform: translate(var(--dx,0px),var(--dy,0px)); opacity: 1; } 55%,85% { transform: none; opacity: 1; } 95% { transform: none; opacity: 0; } 100% { transform: translate(var(--dx,0px),var(--dy,0px)); opacity: 0; } }
+    @keyframes anBoom { 0%,52% { opacity: 0; transform: scale(.3); } 62% { opacity: 1; transform: scale(1.12); } 70%,86% { opacity: 1; transform: scale(1); } 96%,100% { opacity: 0; transform: scale(1); } }
+    @keyframes anSweep { 0% { transform: translateX(0); opacity: 0; } 3%,95% { opacity: 1; } 100% { transform: translateX(var(--w,400px)); opacity: 0; } }
+    @keyframes anShrink { 0%,10% { transform: scaleX(1); } 90%,100% { transform: scaleX(.2); } }
+    @keyframes anSeq { 0% { opacity: 1; } 25% { opacity: 0; } }
+    @keyframes anOrbit { to { transform: rotate(360deg); } }
+    @keyframes anSpin { to { transform: rotate(360deg); } }
+    @keyframes anRipple { 0% { transform: scale(.25); opacity: 1; } 80%,100% { transform: scale(1); opacity: 0; } }
+    @keyframes anDrift { 0% { transform: none; opacity: 0; } 25% { opacity: .9; } 100% { transform: translate(var(--dx,24px),var(--dy,0px)); opacity: 0; } }
+    @keyframes anTug { 0%,100% { transform: none; } 50% { transform: translate(var(--dx,-10px),var(--dy,-6px)); } }
   </style>
 </head>
 <body>
@@ -237,7 +272,7 @@
         <text x="230" y="244" fill="#ffd254" font-size="10.5" text-anchor="middle">Bandalar</text>
         <!-- entrance west -->
         <rect x="18" y="190" width="18" height="18" rx="3" fill="#9be69b"/><text x="18" y="182" fill="#9be69b" font-size="11">door</text>
-        <path d="M36 199 H 176" stroke="#9be69b" stroke-width="2" stroke-dasharray="4 4"/>
+        <path class="an-march" d="M36 199 H 176" stroke="#9be69b" stroke-width="2" stroke-dasharray="4 4"/>
         <!-- wings -->
         <g font-size="10.5" text-anchor="middle">
           <rect x="150" y="18" width="160" height="88" rx="8" fill="rgba(110,60,170,.12)" stroke="#c3a2ef"/>
@@ -255,14 +290,15 @@
         <path d="M282 200 H 320" stroke="#9be69b" stroke-width="2"/>
         <path d="M230 252 V 282" stroke="#9fd0ff" stroke-width="2"/>
         <!-- final -->
-        <rect x="14" y="250" width="126" height="76" rx="8" fill="rgba(255,210,84,.07)" stroke="#ffd254" stroke-dasharray="5 4"/>
+        <rect class="an-march" x="14" y="250" width="126" height="76" rx="8" fill="rgba(255,210,84,.07)" stroke="#ffd254" stroke-dasharray="5 4"/>
         <text x="77" y="268" fill="#ffd254" font-size="11" text-anchor="middle" font-weight="600">After all 3 wings</text>
         <text x="77" y="286" fill="#fff" font-size="10" text-anchor="middle">Council of Thorns</text>
         <text x="77" y="302" fill="#fff" font-size="10" text-anchor="middle">Nythus the Dreambound</text>
         <text x="77" y="318" fill="#fff" font-size="10" text-anchor="middle">The Wild King</text>
-        <path d="M190 228 L 140 262" stroke="#ffd254" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <path class="an-march" d="M190 228 L 140 262" stroke="#ffd254" stroke-width="1.5" stroke-dasharray="3 3"/>
         <text x="380" y="40" fill="rgba(255,255,255,.45)" font-size="9.5" text-anchor="middle">wings in any order</text>
-      </svg>
+      <circle class="an-out an-only" style="--dx:-185px;--dy:0px;--d:4s" cx="212" cy="199" r="5" fill="#9be69b"/>
+        </svg>
       <figcaption>The idea, not a real map: Bandalar first, three wings in any order, then the last three deeper in the Rootspire.</figcaption>
     </figure>
   </div>
@@ -284,15 +320,15 @@
           <rect width="460" height="300" fill="#0f1a12"/>
           <circle cx="230" cy="150" r="140" fill="rgba(198,175,141,.05)" stroke="rgba(198,175,141,.3)"/>
           <!-- cone up -->
-          <path d="M230 150 L 170 40 L 290 40 Z" fill="rgba(110,220,110,.15)" stroke="#9be69b"/>
+          <path class="an-flash" d="M230 150 L 170 40 L 290 40 Z" fill="rgba(110,220,110,.15)" stroke="#9be69b"/>
           <text x="230" y="70" fill="#9be69b" font-size="10.5" text-anchor="middle">Wild Slash 15 yd</text>
           <circle cx="230" cy="112" r="7" fill="#6fa8ff"/><text x="242" y="108" fill="#6fa8ff" font-size="10">tank</text>
           <circle cx="230" cy="150" r="22" fill="#3c6b3c" stroke="#fff"/><text x="230" y="154" fill="#fff" font-size="10" text-anchor="middle" font-weight="700">BOSS</text>
           <!-- treants dragged in -->
           <g fill="#8a6a3a" stroke="#c6af8d"><rect x="192" y="160" width="12" height="16" rx="3"/><rect x="256" y="160" width="12" height="16" rx="3"/><rect x="205" y="180" width="12" height="16" rx="3"/><rect x="243" y="180" width="12" height="16" rx="3"/></g>
           <circle cx="282" cy="150" r="7" fill="#6fa8ff" opacity=".8"/><text x="294" y="146" fill="#6fa8ff" font-size="10">off-tank:</text><text x="294" y="158" fill="#6fa8ff" font-size="10">Treants onto boss</text>
-          <path d="M380 110 C 340 120, 310 140, 290 150" stroke="#c6af8d" stroke-width="2" stroke-dasharray="4 3" fill="none" marker-end="url(#arr)"/>
-          <g fill="#8a6a3a" stroke="#c6af8d"><rect x="380" y="96" width="12" height="16" rx="3"/><rect x="396" y="110" width="12" height="16" rx="3"/></g>
+          <path class="an-march" d="M380 110 C 340 120, 310 140, 290 150" stroke="#c6af8d" stroke-width="2" stroke-dasharray="4 3" fill="none" marker-end="url(#arr)"/>
+          <g class="an-go" style="--dx:-100px;--dy:56px;--d:6s" fill="#8a6a3a" stroke="#c6af8d"><rect x="380" y="96" width="12" height="16" rx="3"/><rect x="396" y="110" width="12" height="16" rx="3"/></g>
           <text x="400" y="88" fill="#c6af8d" font-size="9.5" text-anchor="middle">Force of Nature</text>
           <!-- melee -->
           <g fill="#ff8f6b"><circle cx="210" cy="206" r="6"/><circle cx="230" cy="212" r="6"/><circle cx="250" cy="206" r="6"/></g>
@@ -300,9 +336,9 @@
           <g fill="#ff8f6b"><circle cx="150" cy="240" r="6"/><circle cx="310" cy="240" r="6"/></g>
           <g fill="#6fcf6f"><circle cx="190" cy="262" r="6"/><circle cx="270" cy="262" r="6"/></g>
           <!-- heaven's wrath -->
-          <circle cx="70" cy="200" r="34" fill="rgba(255,210,84,.12)" stroke="#ffd254" stroke-dasharray="4 3"/>
-          <circle cx="70" cy="200" r="7" fill="#ff8f6b" stroke="#ffd254" stroke-width="2.5"/>
-          <path d="M150 232 L 82 206" stroke="#ffd254" stroke-width="2" marker-end="url(#arr)"/>
+          <circle class="an-boom" style="--d:5s" cx="70" cy="200" r="34" fill="rgba(255,210,84,.12)" stroke="#ffd254" stroke-dasharray="4 3"/>
+          <circle class="an-out" style="--dx:80px;--dy:40px;--d:5s" cx="70" cy="200" r="7" fill="#ff8f6b" stroke="#ffd254" stroke-width="2.5"/>
+          <path class="an-blink" d="M150 232 L 82 206" stroke="#ffd254" stroke-width="2" marker-end="url(#arr)"/>
           <text x="70" y="250" fill="#ffd254" font-size="10" text-anchor="middle">Heaven's Wrath:</text>
           <text x="70" y="262" fill="#ffd254" font-size="10" text-anchor="middle">run 10 yd clear</text>
         </svg>
@@ -346,7 +382,7 @@
           <rect width="460" height="290" fill="#121a10"/>
           <circle cx="230" cy="150" r="130" fill="rgba(110,160,80,.06)" stroke="rgba(150,200,110,.35)"/>
           <!-- breath -->
-          <path d="M230 150 L 180 40 L 280 40 Z" fill="rgba(150,200,80,.15)" stroke="#9be69b"/>
+          <path class="an-flash" d="M230 150 L 180 40 L 280 40 Z" fill="rgba(150,200,80,.15)" stroke="#9be69b"/>
           <text x="230" y="60" fill="#9be69b" font-size="10" text-anchor="middle">Rotting Breath</text>
           <g><circle cx="222" cy="110" r="7" fill="#6fa8ff"/><circle cx="238" cy="110" r="7" fill="#6fa8ff" opacity=".7"/></g>
           <text x="252" y="100" fill="#6fa8ff" font-size="10">both tanks together:</text><text x="252" y="112" fill="#6fa8ff" font-size="10">swap each breath</text>
@@ -355,14 +391,15 @@
           <g fill="#6fcf6f"><circle cx="180" cy="230" r="6"/><circle cx="280" cy="230" r="6"/></g>
           <g fill="#ff8f6b"><circle cx="230" cy="240" r="6"/><circle cx="150" cy="200" r="6"/></g>
           <!-- mushrooms at edges -->
-          <g fill="#b38ad6"><circle cx="110" cy="90" r="5"/><circle cx="120" cy="82" r="4"/><circle cx="104" cy="80" r="3"/><circle cx="360" cy="210" r="5"/><circle cx="352" cy="202" r="4"/><circle cx="368" cy="198" r="3"/><circle cx="330" cy="70" r="5"/><circle cx="338" cy="62" r="3"/></g>
+          <g class="an-pulse" fill="#b38ad6"><circle cx="110" cy="90" r="5"/><circle cx="120" cy="82" r="4"/><circle cx="104" cy="80" r="3"/><circle cx="360" cy="210" r="5"/><circle cx="352" cy="202" r="4"/><circle cx="368" cy="198" r="3"/><circle cx="330" cy="70" r="5"/><circle cx="338" cy="62" r="3"/></g>
           <!-- infected walks out -->
-          <circle cx="290" cy="200" r="7" fill="#ff8f6b" stroke="#b38ad6" stroke-width="2.5"/>
-          <path d="M296 206 L 348 236" stroke="#ffd254" stroke-width="2" marker-end="url(#arr)"/>
+          <circle class="an-go" style="--dx:58px;--dy:34px;--d:5s" cx="290" cy="200" r="7" fill="#ff8f6b" stroke="#b38ad6" stroke-width="2.5"/>
+          <path class="an-blink" d="M296 206 L 348 236" stroke="#ffd254" stroke-width="2" marker-end="url(#arr)"/>
           <text x="370" y="252" fill="#ffd254" font-size="10" text-anchor="middle">infected: walk to</text>
           <text x="370" y="264" fill="#ffd254" font-size="10" text-anchor="middle">the edge, then cure</text>
           <text x="110" y="120" fill="#d6b0ff" font-size="9.5" text-anchor="middle">patches stay at the edge</text>
           <text x="20" y="284" fill="rgba(255,255,255,.6)" font-size="10">Late in the fight the floor fills up: move the whole raid together to clean ground.</text>
+        <g class="an-boom an-only" style="--d:5s" fill="#b38ad6"><circle cx="356" cy="240" r="5"/><circle cx="346" cy="246" r="4"/><circle cx="364" cy="248" r="3"/></g>
         </svg>
         <figcaption>Cures happen at the edge of the room, so the middle stays clean. Healers cure in a set order, by name.</figcaption>
       </figure>
@@ -419,6 +456,7 @@
           <text x="20" y="176" fill="rgba(255,255,255,.75)" font-size="10">Tanks: one per active commander, one ready for the next at 40–45%,</text>
           <text x="20" y="190" fill="rgba(255,255,255,.75)" font-size="10">one on the soldiers, and one waiting for each returning commander.</text>
           <text x="20" y="204" fill="rgba(255,255,255,.5)" font-size="9.5">Which commander comes first may differ between groups.</text>
+        <g class="an-sweep an-only" style="--w:340px;--d:10s"><line x1="80" y1="32" x2="80" y2="138" stroke="#ffd254" stroke-width="2"/><circle cx="80" cy="32" r="3.5" fill="#ffd254"/></g>
         </svg>
       </figure>
     </div>
@@ -466,6 +504,7 @@
           <text x="20" y="100" fill="rgba(255,255,255,.75)" font-size="10">Each switch is because the other one has Elune's Grace (99% less damage).</text>
           <text x="20" y="116" fill="rgba(255,255,255,.75)" font-size="10">Watch the buff, not the clock: it came twice per kill in the logs.</text>
           <text x="20" y="136" fill="rgba(255,255,255,.55)" font-size="9.5">Both share one bar, so they always die together.</text>
+        <g class="an-sweep an-only" style="--w:420px;--d:9s"><line x1="20" y1="30" x2="20" y2="66" stroke="#ffd254" stroke-width="2"/><circle cx="20" cy="30" r="3.5" fill="#ffd254"/></g>
         </svg>
       </figure>
     </div>
@@ -503,19 +542,19 @@
       <figure>
         <svg viewBox="0 0 460 280" role="img" aria-label="Gloomlurker fog and horrors">
           <rect width="460" height="280" fill="#101820"/>
-          <circle cx="170" cy="150" r="110" fill="rgba(200,220,230,.05)" stroke="rgba(200,220,230,.3)" stroke-dasharray="6 5"/>
+          <circle class="an-march" cx="170" cy="150" r="110" fill="rgba(200,220,230,.05)" stroke="rgba(200,220,230,.3)" stroke-dasharray="6 5"/>
           <text x="170" y="32" fill="rgba(200,220,230,.7)" font-size="10" text-anchor="middle">you only see ~30 yd in the fog</text>
           <circle cx="170" cy="150" r="24" fill="#3a5560" stroke="#fff"/><text x="170" y="154" fill="#fff" font-size="9.5" text-anchor="middle" font-weight="700">GLOOM</text>
           <circle cx="170" cy="112" r="7" fill="#6fa8ff"/><circle cx="196" cy="118" r="7" fill="#6fa8ff" opacity=".7"/>
           <g fill="#ff8f6b"><circle cx="150" cy="186" r="6"/><circle cx="190" cy="186" r="6"/></g>
           <g fill="#6fcf6f"><circle cx="110" cy="210" r="6"/><circle cx="230" cy="210" r="6"/></g>
           <!-- renewing fog zone -->
-          <circle cx="170" cy="150" r="60" fill="none" stroke="#ff6b6b" stroke-dasharray="3 3"/>
+          <circle class="an-pulse" cx="170" cy="150" r="60" fill="none" stroke="#ff6b6b" stroke-dasharray="3 3"/>
           <text x="98" y="96" fill="#ff9a9a" font-size="9.5" text-anchor="middle">heals Horrors</text>
           <!-- horror -->
-          <circle cx="370" cy="90" r="14" fill="#6a4a8a" stroke="#d6b0ff"/><text x="370" y="68" fill="#d6b0ff" font-size="10" text-anchor="middle">Horror</text>
-          <g fill="#ff8f6b"><circle cx="340" cy="120" r="6"/><circle cx="360" cy="126" r="6"/><circle cx="392" cy="118" r="6"/></g>
-          <path d="M250 180 C 300 170, 320 140, 336 126" stroke="#ffd254" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+          <circle class="an-pulse" cx="370" cy="90" r="14" fill="#6a4a8a" stroke="#d6b0ff"/><text x="370" y="68" fill="#d6b0ff" font-size="10" text-anchor="middle">Horror</text>
+          <g class="an-out" style="--dx:-160px;--dy:66px;--d:5s" fill="#ff8f6b"><circle cx="340" cy="120" r="6"/><circle cx="360" cy="126" r="6"/><circle cx="392" cy="118" r="6"/></g>
+          <path class="an-blink" d="M250 180 C 300 170, 320 140, 336 126" stroke="#ffd254" stroke-width="2" fill="none" marker-end="url(#arr)"/>
           <text x="370" y="160" fill="#ffd254" font-size="10" text-anchor="middle">add group runs out</text>
           <text x="370" y="172" fill="#ffd254" font-size="10" text-anchor="middle">and burns it there</text>
           <text x="20" y="262" fill="rgba(255,255,255,.65)" font-size="10">Writhing Agony (328 Nature every 2 s to everyone) stops only when the Horror dies.</text>
@@ -570,6 +609,7 @@
           <text x="20" y="104" fill="rgba(255,255,255,.75)" font-size="10">Piercing Wail stuns the whole raid (healers too) for 8 s as she leaves.</text>
           <text x="20" y="120" fill="rgba(255,255,255,.75)" font-size="10">Damage done to Kathris here carries over: she's the next boss.</text>
           <text x="20" y="140" fill="rgba(255,255,255,.55)" font-size="9.5">Fish packs in the water kill tanks and see stealth: a hunter pet can pull them away.</text>
+        <g class="an-sweep an-only" style="--w:420px;--d:9s"><line x1="20" y1="30" x2="20" y2="68" stroke="#ffd254" stroke-width="2"/><circle cx="20" cy="30" r="3.5" fill="#ffd254"/></g>
         </svg>
       </figure>
     </div>
@@ -611,14 +651,14 @@
           <circle cx="296" cy="112" r="7" fill="#6fa8ff"/>
           <!-- souls -->
           <g fill="rgba(195,162,239,.55)" stroke="#e7d6ff">
-            <circle cx="60" cy="60" r="8"/><circle cx="50" cy="130" r="8"/><circle cx="70" cy="200" r="8"/><circle cx="120" cy="90" r="8"/><circle cx="110" cy="170" r="8"/>
+            <circle class="an-go" style="--dx:128px;--dy:52px;--d:4.5s;animation-delay:0s" cx="60" cy="60" r="8"/><circle class="an-go" style="--dx:138px;--dy:0px;--d:4.5s;animation-delay:-0.6s" cx="50" cy="130" r="8"/><circle class="an-go" style="--dx:118px;--dy:-50px;--d:4.5s;animation-delay:-1.2s" cx="70" cy="200" r="8"/><circle class="an-go" style="--dx:68px;--dy:28px;--d:4.5s;animation-delay:-1.8s" cx="120" cy="90" r="8"/><circle class="an-go" style="--dx:80px;--dy:-26px;--d:4.5s;animation-delay:-2.4s" cx="110" cy="170" r="8"/>
           </g>
-          <g stroke="#c3a2ef" stroke-width="1.5" stroke-dasharray="4 4" fill="none">
+          <g class="an-march" stroke="#c3a2ef" stroke-width="1.5" stroke-dasharray="4 4" fill="none">
             <path d="M68 62 L 300 124" marker-end="url(#arrW)"/><path d="M58 130 L 300 130"/><path d="M78 198 L 300 138"/><path d="M128 92 L 300 126"/><path d="M118 168 L 300 134"/>
           </g>
           <text x="80" y="236" fill="#d6b0ff" font-size="10" text-anchor="middle">souls walk to her</text>
           <!-- aoe zone -->
-          <ellipse cx="190" cy="130" rx="44" ry="70" fill="rgba(255,143,107,.12)" stroke="#ff8f6b" stroke-dasharray="5 4"/>
+          <ellipse class="an-pulse" cx="190" cy="130" rx="44" ry="70" fill="rgba(255,143,107,.12)" stroke="#ff8f6b" stroke-dasharray="5 4"/>
           <text x="190" y="216" fill="#ff8f6b" font-size="10" text-anchor="middle">AoE them here</text>
           <g fill="#ff8f6b"><circle cx="200" cy="96" r="6"/><circle cx="210" cy="162" r="6"/></g>
           <text x="330" y="190" fill="#ff9a9a" font-size="10" text-anchor="middle">each soul that arrives:</text>
@@ -675,15 +715,16 @@
           <g><circle cx="180" cy="190" r="5" fill="#ff8f6b"/><circle cx="210" cy="206" r="5" fill="#6fcf6f"/><circle cx="250" cy="206" r="5" fill="#ff8f6b"/><circle cx="280" cy="190" r="5" fill="#6fcf6f"/><circle cx="160" cy="150" r="5" fill="#ff8f6b"/><circle cx="300" cy="150" r="5" fill="#ff8f6b"/></g>
           <text x="230" y="236" fill="rgba(255,255,255,.7)" font-size="9.5" text-anchor="middle">3 yd apart: one star, one person</text>
           <!-- lunar mark to edge -->
-          <circle cx="380" cy="80" r="16" fill="rgba(180,200,255,.25)" stroke="#cfe0ff"/><circle cx="380" cy="80" r="5" fill="#ff8f6b" stroke="#cfe0ff" stroke-width="2"/>
-          <path d="M296 144 L 368 90" stroke="#ffd254" stroke-width="2" marker-end="url(#arr)"/>
+          <circle class="an-boom" style="--d:5.5s" cx="380" cy="80" r="16" fill="rgba(180,200,255,.25)" stroke="#cfe0ff"/><circle class="an-out" style="--dx:-80px;--dy:70px;--d:5.5s" cx="380" cy="80" r="5" fill="#ff8f6b" stroke="#cfe0ff" stroke-width="2"/>
+          <path class="an-blink" d="M296 144 L 368 90" stroke="#ffd254" stroke-width="2" marker-end="url(#arr)"/>
           <text x="388" y="112" fill="#cfe0ff" font-size="9.5" text-anchor="middle">Lunar: star pool</text>
           <!-- umbral mark to edge -->
-          <circle cx="80" cy="230" r="28" fill="rgba(60,20,90,.55)" stroke="#c3a2ef"/><circle cx="80" cy="230" r="8" fill="#000"/>
-          <path d="M160 156 L 96 216" stroke="#ffd254" stroke-width="2" marker-end="url(#arr)"/>
+          <circle class="an-boom" style="--d:5.5s;animation-delay:-1s" cx="80" cy="230" r="28" fill="rgba(60,20,90,.55)" stroke="#c3a2ef"/><circle class="an-boom" style="--d:5.5s;animation-delay:-1s" cx="80" cy="230" r="8" fill="#000"/>
+          <path class="an-blink" d="M160 156 L 96 216" stroke="#ffd254" stroke-width="2" marker-end="url(#arr)"/>
           <text x="80" y="276" fill="#c3a2ef" font-size="9.5" text-anchor="middle">Umbral: void pulls in</text>
           <text x="80" y="288" fill="#ff9a9a" font-size="9.5" text-anchor="middle">touch the middle = dead</text>
           <text x="12" y="22" fill="#ffd254" font-size="11" font-weight="600">Walk out first → then get dispelled</text>
+        <circle class="an-out an-only" style="--dx:80px;--dy:-80px;--d:5.5s;animation-delay:-1s" cx="80" cy="230" r="5" fill="#ff8f6b" stroke="#c3a2ef" stroke-width="2"/>
         </svg>
         <figcaption>Pools from dispelled marks stay for a while. Put them at the edge, spread around the room, so the middle stays usable. Blizzard called this fight "a very big dispel check".</figcaption>
       </figure>
@@ -732,11 +773,12 @@
           </g>
           <g fill="rgba(255,255,255,.55)" font-size="9.5" text-anchor="middle"><text x="20" y="80">0:00</text><text x="150" y="80">~1:20</text><text x="260" y="80">~2:30</text><text x="440" y="80">~5:00</text></g>
           <!-- crystallize -->
-          <rect x="300" y="96" width="34" height="16" fill="#ff8a50"/><rect x="370" y="96" width="34" height="16" fill="#ff8a50"/>
+          <rect class="an-flash" x="300" y="96" width="34" height="16" fill="#ff8a50"/><rect class="an-flash" style="animation-delay:-1.7s" x="370" y="96" width="34" height="16" fill="#ff8a50"/>
           <text x="352" y="128" fill="#ffab80" font-size="10" text-anchor="middle">Crystallize: 10 s stun, +25% Fire taken</text>
           <text x="20" y="108" fill="rgba(255,255,255,.75)" font-size="10">Healers save mana</text>
           <text x="20" y="120" fill="rgba(255,255,255,.75)" font-size="10">in part 2.</text>
           <text x="20" y="152" fill="rgba(255,255,255,.55)" font-size="9.5">Casters appear on ice platforms left and right: ranged kill them there.</text>
+        <g class="an-sweep an-only" style="--w:420px;--d:11s"><line x1="20" y1="30" x2="20" y2="70" stroke="#ffd254" stroke-width="2"/><circle cx="20" cy="30" r="3.5" fill="#ffd254"/></g>
         </svg>
       </figure>
     </div>
@@ -790,14 +832,15 @@
           <rect x="336" y="150" width="10" height="50" fill="#0b1a26" stroke="#ff6b6b"/>
           <text x="380" y="166" fill="#ff9a9a" font-size="10" text-anchor="middle">entrance:</text><text x="380" y="179" fill="#ff9a9a" font-size="10" text-anchor="middle">pushed out</text><text x="380" y="192" fill="#ff9a9a" font-size="10" text-anchor="middle">= dead</text>
           <circle cx="160" cy="175" r="20" fill="#5a7a9a" stroke="#fff"/><text x="160" y="179" fill="#fff" font-size="9.5" text-anchor="middle" font-weight="700">TRACKER</text>
-          <g stroke="#cfe0ff" stroke-width="2.5" marker-end="url(#arrW)" opacity=".8"><path d="M90 110 L 150 110"/><path d="M90 240 L 150 240"/><path d="M200 120 L 260 120"/></g>
+          <g class="an-drift" style="--dx:30px" stroke="#cfe0ff" stroke-width="2.5" marker-end="url(#arrW)" opacity=".8"><path d="M90 110 L 150 110"/><path d="M90 240 L 150 240"/><path d="M200 120 L 260 120"/></g>
           <text x="120" y="104" fill="#cfe0ff" font-size="9.5" text-anchor="middle">Howling Wind</text>
           <g fill="#ff8f6b"><circle cx="230" cy="200" r="6"/><circle cx="250" cy="160" r="6"/></g>
-          <path d="M262 206 L 216 206" stroke="#ffd254" stroke-width="2" marker-end="url(#arr)"/>
+          <path class="an-blink" d="M262 206 L 216 206" stroke="#ffd254" stroke-width="2" marker-end="url(#arr)"/>
           <text x="250" y="226" fill="#ffd254" font-size="9.5" text-anchor="middle">walk into it</text>
           <!-- multishot cone -->
-          <path d="M160 175 L 80 150 L 90 225 Z" fill="rgba(255,107,107,.12)" stroke="#ff6b6b" stroke-dasharray="4 3"/>
+          <path class="an-flash" d="M160 175 L 80 150 L 90 225 Z" fill="rgba(255,107,107,.12)" stroke="#ff6b6b" stroke-dasharray="4 3"/>
           <text x="70" y="262" fill="#ff9a9a" font-size="9.5">Multi-Shot cone: step out</text>
+        <g class="an-sweep an-only" style="--w:420px;--d:9s"><line x1="20" y1="28" x2="20" y2="58" stroke="#ffd254" stroke-width="2"/><circle cx="20" cy="28" r="3.5" fill="#ffd254"/></g>
         </svg>
         <figcaption>Wind comes in two pushes, a light one then a heavy one. Stand where the push carries you toward the middle, not toward an edge or the entrance.</figcaption>
       </figure>
@@ -849,15 +892,16 @@
           <g fill="#6fa8ff"><circle cx="100" cy="66" r="5"/><circle cx="230" cy="66" r="5"/><circle cx="360" cy="66" r="5"/></g>
           <!-- bottom -->
           <circle cx="230" cy="230" r="18" fill="#5a8a3a"/><text x="230" y="234" fill="#fff" font-size="9" text-anchor="middle">Ashleaf</text>
-          <circle cx="230" cy="230" r="62" fill="rgba(110,220,110,.1)" stroke="#9be69b" stroke-dasharray="5 4"/>
+          <circle class="an-spin" cx="230" cy="230" r="62" fill="rgba(110,220,110,.1)" stroke="#9be69b" stroke-dasharray="5 4"/>
           <text x="230" y="160" fill="#9be69b" font-size="10" text-anchor="middle">Hurricane reaches 40 yd</text>
-          <g fill="#8a6a3a"><rect x="300" y="244" width="10" height="14" rx="2"/><rect x="316" y="256" width="10" height="14" rx="2"/><rect x="290" y="262" width="10" height="14" rx="2"/></g>
+          <g class="an-tug" style="--dx:14px;--dy:-4px" fill="#8a6a3a"><rect x="300" y="244" width="10" height="14" rx="2"/><rect x="316" y="256" width="10" height="14" rx="2"/><rect x="290" y="262" width="10" height="14" rx="2"/></g>
           <text x="360" y="292" fill="#c6af8d" font-size="9.5" text-anchor="middle">Treants: kite with slows</text>
           <text x="100" y="292" fill="rgba(255,255,255,.7)" font-size="9.5" text-anchor="middle">healers, hunters/mages</text>
           <text x="100" y="280" fill="rgba(255,255,255,.7)" font-size="9.5" text-anchor="middle">Ashleaf + tank, a few</text>
           <!-- raid -->
           <g fill="#ff8f6b"><circle cx="210" cy="96" r="5"/><circle cx="250" cy="96" r="5"/><circle cx="220" cy="104" r="5"/><circle cx="240" cy="104" r="5"/></g>
           <text x="420" y="20" fill="#ffd254" font-size="10.5" text-anchor="end">main raid kills the marked druid, out of Hurricane range</text>
+        <circle class="an-pulse an-only" cx="230" cy="85" r="22" fill="none" stroke="#ffd254" stroke-width="2.5"/>
         </svg>
         <figcaption>One raid's plan from the first kills: Ashleaf stays at the bottom with his own small team, the other three get dragged up the ramp, and the raid kills one marked druid at a time.</figcaption>
       </figure>
@@ -910,6 +954,7 @@
           <g fill="rgba(255,255,255,.55)" font-size="9.5" text-anchor="middle"><text x="20" y="120">0:00</text><text x="100" y="120">~0:50</text><text x="155" y="120">~1:20</text><text x="290" y="120">3:00</text><text x="440" y="120" text-anchor="end">10% = win</text></g>
           <text x="20" y="144" fill="rgba(255,255,255,.75)" font-size="10">Breath of Decay every ~20 s on the tank: +60% Nature taken. Swap every 2 stacks.</text>
           <text x="20" y="160" fill="rgba(255,255,255,.75)" font-size="10">Emerald Lightning every 6–10 s: stand in pairs ~15 yd apart.</text>
+        <g class="an-sweep an-only" style="--w:420px;--d:10s"><line x1="20" y1="28" x2="20" y2="98" stroke="#ffd254" stroke-width="2"/><circle cx="20" cy="28" r="3.5" fill="#ffd254"/></g>
         </svg>
       </figure>
     </div>
@@ -958,18 +1003,19 @@
           <g fill="rgba(255,255,255,.6)" font-size="9.5" text-anchor="middle"><text x="20" y="78">100%</text><text x="188" y="78">60%</text><text x="251" y="78">45%</text><text x="440" y="78">0%</text></g>
           <rect x="20" y="88" width="420" height="10" fill="#9be69b" opacity=".35"/><text x="230" y="114" fill="#9be69b" font-size="10" text-anchor="middle">Dreamfall: raid-wide Nature every 2 s from ~0:50 to the end</text>
           <text x="20" y="138" fill="rgba(255,255,255,.55)" font-size="9.5">Tremor Totem / Fear Ward (Raven), Grounding Totem (Chain Lightning), Nature Resistance Totem.</text>
+        <g class="an-sweep an-only" style="--w:420px;--d:10s"><line x1="20" y1="28" x2="20" y2="102" stroke="#ffd254" stroke-width="2"/><circle cx="20" cy="28" r="3.5" fill="#ffd254"/></g>
         </svg>
       </figure>
       <figure>
         <svg viewBox="0 0 460 170" role="img" aria-label="Wild spirit kiting">
           <rect width="460" height="170" fill="#101a12"/>
           <circle cx="300" cy="90" r="24" fill="#4a3a2a" stroke="#fff"/><text x="300" y="94" fill="#fff" font-size="9.5" text-anchor="middle" font-weight="700">KING</text>
-          <circle cx="60" cy="90" r="12" fill="rgba(155,230,155,.5)" stroke="#9be69b"/><text x="60" y="66" fill="#9be69b" font-size="10" text-anchor="middle">Wild Spirit</text>
-          <circle cx="160" cy="90" r="7" fill="#ff8f6b" stroke="#ffd254" stroke-width="2"/>
-          <path d="M74 90 L 150 90" stroke="#9be69b" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrW)"/>
-          <circle cx="160" cy="90" r="50" fill="none" stroke="#ff6b6b" stroke-dasharray="4 3"/>
+          <circle class="an-go" style="--dx:180px;--dy:0px;--d:5s" cx="60" cy="90" r="12" fill="rgba(155,230,155,.5)" stroke="#9be69b"/><text x="60" y="66" fill="#9be69b" font-size="10" text-anchor="middle">Wild Spirit</text>
+          <circle class="an-go" style="--dx:110px;--dy:0px;--d:5s" cx="160" cy="90" r="7" fill="#ff8f6b" stroke="#ffd254" stroke-width="2"/>
+          <path class="an-march" d="M74 90 L 150 90" stroke="#9be69b" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrW)"/>
+          <circle class="an-go" style="--dx:110px;--dy:0px;--d:5s" cx="160" cy="90" r="50" fill="none" stroke="#ff6b6b" stroke-dasharray="4 3"/>
           <text x="160" y="156" fill="#ff9a9a" font-size="10" text-anchor="middle">if it reaches you: ~20 yd blast</text>
-          <path d="M168 84 L 270 84" stroke="#ffd254" stroke-width="2" marker-end="url(#arr)"/>
+          <path class="an-blink" d="M168 84 L 270 84" stroke="#ffd254" stroke-width="2" marker-end="url(#arr)"/>
           <text x="220" y="76" fill="#ffd254" font-size="10" text-anchor="middle">kite it through the cleave</text>
           <text x="400" y="80" fill="rgba(255,255,255,.75)" font-size="10" text-anchor="middle">or ranged kill</text>
           <text x="400" y="93" fill="rgba(255,255,255,.75)" font-size="10" text-anchor="middle">it on the way</text>
